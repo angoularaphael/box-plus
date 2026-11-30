@@ -1,13 +1,13 @@
-# Bot ventes Eddy — prem-eu2.bot-hosting.net:21871
+# Bot ventes Eddy — 37.27.162.36:22490
 
 Bot **inscriptions** Boxing Center, vendeur Deciplus **EDDY**.
 Même procédure que Raphaël sur prem-eu1 (`BOXPLUS_BOT_URL`).
 
-Les **résils / vérifs / échéancier** restent sur **:21268** (`BOXPLUS_BOT_URL_OPS`).
+Les **resils / verifs / echeancier** vont sur **37.27.162.36:22468** (`BOXPLUS_BOT_URL_OPS`).
 
 ## Déploiement BotHosting
 
-1. Serveur Pterodactyl — port **21871**
+1. Serveur Pterodactyl — port **22490**
 2. Uploader à la racine `/home/container/` :
    - `index.js` (ce dossier)
    - `.env` (copier depuis `.env.example`, remplir **EDDY** + `SYNC_SECRET` identique)
@@ -19,7 +19,7 @@ Les **résils / vérifs / échéancier** restent sur **:21268** (`BOXPLUS_BOT_UR
 |----------|--------|
 | `BOT_ROLE` | `sales` |
 | `BOT_ID` | `eddy` |
-| `BOT_HTTP_PORT` | `21871` |
+| `BOT_HTTP_PORT` | `22490` |
 | `DECIPLUS_USER` | compte Eddy |
 | `BOT_CATALOG_PUSH_ENABLED` | `false` |
 | `ALERT_EMAIL` | `boxingcentertls@gmail.com` |
@@ -29,11 +29,11 @@ Les **résils / vérifs / échéancier** restent sur **:21268** (`BOXPLUS_BOT_UR
 ## Côté Vercel (boutique)
 
 ```env
-BOXPLUS_BOT_URL=http://prem-eu1.bot-hosting.net:20311
-BOXPLUS_BOT_URL_SALES_2=http://prem-eu2.bot-hosting.net:21871
-BOXPLUS_BOT_URL_OPS=http://prem-eu2.bot-hosting.net:21268
+BOXPLUS_BOT_URL=http://172.81.128.14:22189
+BOXPLUS_BOT_URL_SALES_2=http://37.27.162.36:22490
+BOXPLUS_BOT_URL_OPS=http://37.27.162.36:22468
 ```
 
 Sans `BOXPLUS_BOT_URL_SALES_2`, toutes les inscriptions restent sur Raphaël (eu1).
 
-Health : `http://prem-eu2.bot-hosting.net:21871/health` → `bot_id: "eddy"`.
+Health : `http://37.27.162.36:22490/health` -> `bot_id: "eddy"`.

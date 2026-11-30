@@ -66,7 +66,7 @@ describe('sales-bot split Raphaël / Eddy', () => {
   it('sans SALES_2, tout va sur Raphaël (rien ne casse)', () => {
     process.env.BOXPLUS_BOT_URL = 'http://prem-eu1.bot-hosting.net:20311';
     delete process.env.BOXPLUS_BOT_URL_SALES_2;
-    process.env.BOXPLUS_BOT_URL_OPS = 'http://prem-eu2.bot-hosting.net:21268';
+    process.env.BOXPLUS_BOT_URL_OPS = 'http://37.27.162.36:22468';
     const sale = { action: 'sale', order_id: 'BC-ONLY-1' };
     assert.equal(pickBotBase(sale), 'http://prem-eu1.bot-hosting.net:20311');
     const photo = { action: 'member_photo', order_id: 'BC-ONLY-1' };
@@ -74,26 +74,26 @@ describe('sales-bot split Raphaël / Eddy', () => {
     assert.equal(pickBotBase(photo), 'http://prem-eu1.bot-hosting.net:20311');
   });
 
-  it('avec SALES_2, ops reste sur 21268', () => {
+  it('avec SALES_2, ops reste sur 22468', () => {
     process.env.BOXPLUS_BOT_URL = 'http://prem-eu1.bot-hosting.net:20311';
     process.env.BOXPLUS_BOT_URL_SALES_2 = 'http://prem-eu2.bot-hosting.net:21871';
-    process.env.BOXPLUS_BOT_URL_OPS = 'http://prem-eu2.bot-hosting.net:21268';
-    assert.equal(pickBotBase({ action: 'cancel' }), 'http://prem-eu2.bot-hosting.net:21268');
-    assert.equal(pickBotBase({ action: 'echeancier' }), 'http://prem-eu2.bot-hosting.net:21268');
+    process.env.BOXPLUS_BOT_URL_OPS = 'http://37.27.162.36:22468';
+    assert.equal(pickBotBase({ action: 'cancel' }), 'http://37.27.162.36:22468');
+    assert.equal(pickBotBase({ action: 'echeancier' }), 'http://37.27.162.36:22468');
     assert.equal(
       pickBotBase({ action: 'sale', cancel_reason: 'change_to_comptant' }),
-      'http://prem-eu2.bot-hosting.net:21268'
+      'http://37.27.162.36:22468'
     );
   });
 
   it('ops injoignable : relais vers le bot ventes Raphaël', () => {
     process.env.BOXPLUS_BOT_URL = 'http://prem-eu1.bot-hosting.net:20311';
     process.env.BOXPLUS_BOT_URL_SALES_2 = 'http://prem-eu2.bot-hosting.net:21871';
-    process.env.BOXPLUS_BOT_URL_OPS = 'http://prem-eu2.bot-hosting.net:21268';
+    process.env.BOXPLUS_BOT_URL_OPS = 'http://37.27.162.36:22468';
     const cancel = { action: 'cancel', order_id: 'CANCEL-OPS-1' };
-    assert.equal(pickBotBase(cancel), 'http://prem-eu2.bot-hosting.net:21268');
+    assert.equal(pickBotBase(cancel), 'http://37.27.162.36:22468');
     assert.equal(
-      salesFailoverBase(cancel, 'http://prem-eu2.bot-hosting.net:21268'),
+      salesFailoverBase(cancel, 'http://37.27.162.36:22468'),
       'http://prem-eu1.bot-hosting.net:20311'
     );
   });

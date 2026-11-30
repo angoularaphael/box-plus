@@ -1,7 +1,7 @@
 # BotHosting — index.js + .env (comme KataBump)
 
 **URL :** `http://172.81.128.14:22189`  
-**Vendeur Deciplus :** Raphaël (`BOT_ID=raphael`) — Eddy est sur `prem-eu2:21871`.
+**Vendeur Deciplus :** Raphael (`BOT_ID=raphael`) — Eddy est sur `37.27.162.36:22490`.
 
 Le bot Raphaël transfère automatiquement à Eddy une vente qui échoue après
 les retries sur une erreur technique (session, réseau ou UI). Le relais est
@@ -11,7 +11,7 @@ limité à une tentative par commande pour éviter les boucles :
 BOT_MAX_FAILOVERS=1
 BOT_FAILOVER_AFTER_ATTEMPTS=1
 BOT_FAILOVER_TARGET=eddy
-BOT_FAILOVER_URL=http://prem-eu2.bot-hosting.net:21871
+BOT_FAILOVER_URL=http://37.27.162.36:22490
 ```
 
 ## Étape 1 — Upload (AVANT de lancer)
@@ -50,8 +50,8 @@ Au 1er lancement, `index.js` va :
 
 ```
 BOXPLUS_BOT_URL=http://172.81.128.14:22189
-BOXPLUS_BOT_URL_SALES_2=http://prem-eu2.bot-hosting.net:21871
-BOXPLUS_BOT_URL_OPS=http://prem-eu2.bot-hosting.net:21268
+BOXPLUS_BOT_URL_SALES_2=http://37.27.162.36:22490
+BOXPLUS_BOT_URL_OPS=http://37.27.162.36:22468
 SYNC_SECRET=boxplus-bc-2026-test
 ```
 

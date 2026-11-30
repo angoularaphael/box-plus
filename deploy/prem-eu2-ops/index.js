@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Bot operations Eddy — prem-eu2.bot-hosting.net:21268
+ * Bot operations Eddy — 37.27.162.36:22468
  *
  * Resils, verifs, echeancier, nudges, anniversaires (BOT_ROLE=ops).
- * Les inscriptions restent sur :21871 (Eddy ventes) et eu1 (Raphael).
+ * Les inscriptions restent sur Raphael :22189 et Eddy :22490.
  *
  * Upload sur le serveur :
  *   /home/container/index.js  (ce fichier)
@@ -109,7 +109,7 @@ loadEnvFile(ENV_FILE);
 
 process.env.BOT_ROLE = process.env.BOT_ROLE || 'ops';
 process.env.BOT_ID = process.env.BOT_ID || 'eddy-ops';
-process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '21268';
+process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '22468';
 process.env.PORT = process.env.BOT_HTTP_PORT;
 process.env.DECIPLUS_HEADLESS = process.env.DECIPLUS_HEADLESS || 'true';
 process.env.DECIPLUS_FAST = process.env.DECIPLUS_FAST || '1';

@@ -43,7 +43,7 @@ async function pingHealth(label, base) {
     console.warn(
       '\nATTENTION: BOXPLUS_BOT_URL_SALES_2 manquant — toutes les ventes vont sur Raphaël.'
     );
-    console.warn('Ajouter sur Vercel Production: BOXPLUS_BOT_URL_SALES_2=http://prem-eu2.bot-hosting.net:21871');
+    console.warn('Ajouter sur Vercel Production: BOXPLUS_BOT_URL_SALES_2 (bot inscriptions Eddy)');
     process.exit(1);
   }
 

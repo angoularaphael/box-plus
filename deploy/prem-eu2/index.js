@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /**
- * Bot ventes Eddy — prem-eu2.bot-hosting.net:21871
+ * Bot ventes Eddy — 37.27.162.36:22490
  *
- * Inscriptions (vendeur Deciplus EDDY). Même procédure que Raphaël sur eu1:20311.
- * Ops / résils restent sur :21268 (BOXPLUS_BOT_URL_OPS).
+ * Inscriptions (vendeur Deciplus EDDY). Raphael: 172.81.128.14:22189.
+ * Ops / resils : 37.27.162.36:22468 (BOXPLUS_BOT_URL_OPS).
  *
  * Upload sur le serveur :
  *   /home/container/index.js  (ce fichier)
@@ -90,7 +90,7 @@ loadEnvFile(ENV_FILE);
 
 process.env.BOT_ROLE = process.env.BOT_ROLE || 'sales';
 process.env.BOT_ID = process.env.BOT_ID || 'eddy';
-process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '21871';
+process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '22490';
 process.env.DECIPLUS_HEADLESS = process.env.DECIPLUS_HEADLESS || 'true';
 process.env.DECIPLUS_FAST = process.env.DECIPLUS_FAST || '1';
 process.env.BOT_CATALOG_PUSH_ENABLED = process.env.BOT_CATALOG_PUSH_ENABLED || 'false';
