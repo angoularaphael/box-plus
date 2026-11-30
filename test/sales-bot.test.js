@@ -11,7 +11,7 @@ const {
   SALES_BOT_RAPHAEL,
   SALES_BOT_EDDY,
 } = require('../lib/sales-bot');
-const { pickBotBase, isOpsOrder, forwardJobToBot } = require('../lib/bot-forward');
+const { pickBotBase, isOpsOrder, forwardJobToBot, salesFailoverBase } = require('../lib/bot-forward');
 const {
   failoverAfterAttempts,
   failoverTarget,
@@ -83,6 +83,18 @@ describe('sales-bot split Raphaël / Eddy', () => {
     assert.equal(
       pickBotBase({ action: 'sale', cancel_reason: 'change_to_comptant' }),
       'http://prem-eu2.bot-hosting.net:21268'
+    );
+  });
+
+  it('ops injoignable : relais vers le bot ventes Raphaël', () => {
+    process.env.BOXPLUS_BOT_URL = 'http://prem-eu1.bot-hosting.net:20311';
+    process.env.BOXPLUS_BOT_URL_SALES_2 = 'http://prem-eu2.bot-hosting.net:21871';
+    process.env.BOXPLUS_BOT_URL_OPS = 'http://prem-eu2.bot-hosting.net:21268';
+    const cancel = { action: 'cancel', order_id: 'CANCEL-OPS-1' };
+    assert.equal(pickBotBase(cancel), 'http://prem-eu2.bot-hosting.net:21268');
+    assert.equal(
+      salesFailoverBase(cancel, 'http://prem-eu2.bot-hosting.net:21268'),
+      'http://prem-eu1.bot-hosting.net:20311'
     );
   });
 

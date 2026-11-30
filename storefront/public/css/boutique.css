@@ -1345,7 +1345,7 @@ input:focus, select:focus, textarea:focus {
   position: fixed;
   right: 22px;
   bottom: 22px;
-  z-index: 60;
+  z-index: 2147483001;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -1965,4 +1965,9 @@ input:focus, select:focus, textarea:focus {
 html.bc-chat-open #ff-promo,
 body:has(.chat-widget:not([hidden])) #ff-promo {
   display: none !important;
+}
+
+/* Bandeau Fight en bas : ne plus recouvrir le bouton David. */
+body.ff-promo-on .chat-fab {
+  bottom: 92px;
 }
