@@ -155,11 +155,9 @@
         <div class="ff-section__in">
           <p class="ff-section__k">11 au 13 decembre 2026</p>
           <h2 class="ff-section__t">FIGHT &amp; Furious</h2>
-          <p class="ff-section__p">Gala de boxe Boxing Center x Moteka. Billets en ligne et jeu concours avec tirages jusqu'au 28 novembre.</p>
+          <p class="ff-section__p">Gala de boxe Boxing Center x Moteka, du 11 au 13 décembre 2026 au garage Moteka, Fenouillet.</p>
           <div class="ff-section__row">
             <a class="ff-btn ff-btn--on" href="https://fight-and-furious.boxingcenter.fr/?src=btq">Voir l'evenement</a>
-            <a class="ff-btn ff-btn--ghost" href="${L('/billetterie')}?src=btq">Acheter un billet</a>
-            <a class="ff-btn ff-btn--line" href="https://fight-and-furious.boxingcenter.fr/?src=btq#concours">Jeu concours</a>
           </div>
         </div>
       </section>`;
@@ -188,7 +186,6 @@
             <a href="${L('/politique-confidentialite')}">Confidentialité</a>
             <a href="https://boxingcenter.fr" target="_blank" rel="noopener">boxingcenter.fr</a>
             <a href="https://fight-and-furious.boxingcenter.fr/?src=btq" target="_blank" rel="noopener">FIGHT &amp; Furious</a>
-            <a href="${L('/billetterie')}?src=btq">Billetterie FIGHT &amp; Furious</a>
           </div>
         </div>
         <div class="footer-bottom">
