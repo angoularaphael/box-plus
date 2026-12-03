@@ -10,6 +10,8 @@
  *   GET  /api/billetterie/commande/:id?t=
  *   GET  /api/billetterie/qr/:id/:numero.png?t=
  * Paiement : PayPal Boxing Center (compte minimes) ou PayPlug. Aucun autre moyen.
+ * Billetterie fermee (bil.billetterieOuverte() === false) : seule la creation de commande
+ * est refusee (410). Confirmation, billets, QR et webhook continuent de marcher.
  */
 
 const path = require('path');
@@ -141,8 +143,12 @@ function registerBilletterieRoutes(app, { publicDir } = {}) {
   app.get('/api/billetterie/produits', (_req, res) => {
     const { isPaypalEnabled } = paypalLib();
     const { isPayplugEnabled } = payplugLib();
+    if (!bil.billetterieOuverte()) {
+      return res.json({ ok: true, ferme: true, message: bil.MESSAGE_FERMEE, evenement: bil.EVENEMENT, produits: [] });
+    }
     res.json({
       ok: true,
+      ferme: false,
       evenement: bil.EVENEMENT,
       produits: bil.listeProduits(),
       quantite_max: bil.QUANTITE_MAX,
@@ -154,6 +160,9 @@ function registerBilletterieRoutes(app, { publicDir } = {}) {
   });
 
   app.post('/api/billetterie/commande', async (req, res) => {
+    if (!bil.billetterieOuverte()) {
+      return res.status(410).json({ ok: false, ferme: true, error: bil.MESSAGE_FERMEE });
+    }
     try {
       const { errors, data } = bil.validerCommande(req.body || {});
       if (errors.length) {

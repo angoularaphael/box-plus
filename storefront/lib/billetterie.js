@@ -52,6 +52,21 @@ const PRODUITS = {
   },
 };
 
+/**
+ * Interrupteur de la billetterie. Fermee : plus aucune nouvelle commande,
+ * mais les billets deja achetes restent valables (confirmation, QR, mails, admin).
+ * Pour rouvrir : variable d'environnement BILLETTERIE_OUVERTE=true.
+ */
+const BILLETTERIE_OUVERTE = false;
+const MESSAGE_FERMEE = 'La billetterie est fermée.';
+
+function billetterieOuverte(env = process.env) {
+  const v = String(env.BILLETTERIE_OUVERTE ?? '').trim().toLowerCase();
+  if (['true', '1', 'oui', 'yes'].includes(v)) return true;
+  if (['false', '0', 'non', 'no'].includes(v)) return false;
+  return BILLETTERIE_OUVERTE;
+}
+
 const METHODES = ['paypal', 'payplug'];
 const QUANTITE_MAX = 10;
 const TABLE = 'boxplus_billets';
@@ -368,6 +383,9 @@ async function envoyerMails(commande, baseUrl, { send } = {}) {
 }
 
 module.exports = {
+  BILLETTERIE_OUVERTE,
+  MESSAGE_FERMEE,
+  billetterieOuverte,
   ageAu,
   EVENEMENT,
   PRODUITS,

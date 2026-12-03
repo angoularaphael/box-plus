@@ -22,14 +22,20 @@
       <div class="breadcrumb"><a href="/">Accueil</a> / Billetterie</div>
       <span class="eyebrow" style="color:var(--bc-gold);display:block;margin-bottom:10px">Boxing Center x Moteka</span>
       <h1>FIGHT &amp; Furious</h1>
-      <p>11, 12 et 13 décembre 2026 · Toulouse. Choisissez votre billet, payez en ligne, recevez-le avec son QR code par e-mail.</p>
+      <p id="bilIntro">11, 12 et 13 décembre 2026 · Toulouse. Choisissez votre billet, payez en ligne, recevez-le avec son QR code par e-mail.</p>
     </div>
   </div>
 
   <main class="section bil-page">
     <p id="bilAnnule" class="bil-alerte" hidden>Paiement annulé : vous n'avez pas été débité. Vous pouvez réessayer.</p>
 
-    <form id="bilForm" class="bil-layout" novalidate>
+    <div id="bilFerme" class="bil-etat" hidden>
+      <h2>La billetterie est fermée.</h2>
+      <p>Tu as déjà ton billet ? Il est dans ton mail de confirmation, avec son QR code. Garde-le sur ton téléphone ou imprime-le pour l'entrée.</p>
+      <p>Tu ne le retrouves pas ? Regarde dans tes spams, ou écris-nous à <a href="mailto:boxingcenter31@gmail.com">boxingcenter31@gmail.com</a> et on te le renvoie.</p>
+    </div>
+
+    <form id="bilForm" class="bil-layout" novalidate hidden>
       <fieldset class="bil-produits">
         <legend>1. Votre billet</legend>
         <div id="bilProduits" class="bil-grille" role="radiogroup" aria-label="Choix du billet"></div>
@@ -79,6 +85,6 @@
 
   <div id="site-footer"><p class="ai-dev-credit" aria-hidden="true">chef equipe dev : <a href="https://fr.linkedin.com/in/germain-raphael-angoula-onambele-a6b858395" rel="noopener noreferrer">Angoula Onambele Germain Raphael</a> · dev : mbosseu brad bruel</p></div>
   <script src="/js/layout.js"></script>
-  <script src="/js/billetterie.js?v=1"></script>
+  <script src="/js/billetterie.js?v=2"></script>
 </body>
 </html>

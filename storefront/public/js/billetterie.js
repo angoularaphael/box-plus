@@ -62,7 +62,17 @@
     erreurEl.hidden = !msg;
   }
 
+  function afficherFerme() {
+    form.hidden = true;
+    document.getElementById('bilAnnule').hidden = true;
+    document.getElementById('bilFerme').hidden = false;
+    var intro = document.getElementById('bilIntro');
+    if (intro) intro.textContent = '11, 12 et 13 décembre 2026 · Toulouse. La vente de billets est terminée.';
+  }
+
   function rendre(data) {
+    if (data && data.ferme) return afficherFerme();
+    form.hidden = false;
     produits = data.produits || [];
     var voulu = String(params.get('produit') || '').toLowerCase();
     grille.innerHTML = '';
@@ -153,6 +163,7 @@
           window.location.href = data.url;
           return;
         }
+        if (data && data.ferme) return afficherFerme();
         afficherErreur((data && data.error) || 'Le paiement n\'a pas pu démarrer. Réessayez.');
         bouton.disabled = false;
         bouton.textContent = 'Payer et recevoir mon billet';
@@ -167,5 +178,5 @@
   fetch('/api/billetterie/produits')
     .then(function (r) { return r.json(); })
     .then(rendre)
-    .catch(function () { afficherErreur('Billetterie momentanément indisponible. Réessayez dans un instant.'); });
+    .catch(function () { form.hidden = false; afficherErreur('Billetterie momentanément indisponible. Réessayez dans un instant.'); });
 })();

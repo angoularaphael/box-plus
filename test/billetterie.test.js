@@ -130,3 +130,69 @@ test('montant PayPal lu sur la capture', () => {
   const order = { purchase_units: [{ amount: { value: '20.00' }, payments: { captures: [{ status: 'COMPLETED', amount: { value: '20.00' } }] } }] };
   assert.strictEqual(montantPaypal(order), 2000);
 });
+
+test('interrupteur : fermee par defaut, BILLETTERIE_OUVERTE=true rouvre', () => {
+  assert.strictEqual(bil.BILLETTERIE_OUVERTE, false);
+  assert.strictEqual(bil.billetterieOuverte({}), false);
+  assert.strictEqual(bil.billetterieOuverte({ BILLETTERIE_OUVERTE: 'true' }), true);
+  assert.strictEqual(bil.billetterieOuverte({ BILLETTERIE_OUVERTE: 'false' }), false);
+});
+
+test('billetterie fermee : commande refusee, billets existants toujours servis', async () => {
+  const express = require('express');
+  const { registerBilletterieRoutes } = require('../storefront/lib/billetterie-routes');
+  const app = express();
+  app.use(express.json());
+  registerBilletterieRoutes(app);
+  const server = await new Promise((resolve) => { const s = app.listen(0, () => resolve(s)); });
+  const url = `http://127.0.0.1:${server.address().port}`;
+  const avant = process.env.BILLETTERIE_OUVERTE;
+  delete process.env.BILLETTERIE_OUVERTE;
+  try {
+    const produits = await (await fetch(`${url}/api/billetterie/produits`)).json();
+    assert.strictEqual(produits.ferme, true);
+    assert.deepStrictEqual(produits.produits, []);
+
+    const r = await fetch(`${url}/api/billetterie/commande`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ produit: 'vendredi', prenom: 'Al', nom: 'Bo', email: 'a@b.fr', methode: 'payplug' }),
+    });
+    assert.strictEqual(r.status, 410);
+    assert.strictEqual((await r.json()).error, 'La billetterie est fermée.');
+
+    // Billet deja paye et envoye : confirmation, lecture et QR restent OK.
+    const { data } = bil.validerCommande({ produit: 'vendredi', prenom: 'Lea', nom: 'Petit', email: 'l@p.fr', methode: 'payplug', quantite: 2 });
+    const c = bil.creerCommande(data);
+    c.status = 'paid';
+    c.paid_at = new Date().toISOString();
+    c.emailed_at = c.paid_at;
+    await bil.enregistrerCommande(c);
+    const t = encodeURIComponent(c.access_token);
+
+    const conf = await fetch(`${url}/api/billetterie/confirmer`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: c.order_id, t: c.access_token }),
+    });
+    assert.strictEqual(conf.status, 200);
+    const corps = await conf.json();
+    assert.strictEqual(corps.ok, true);
+    assert.strictEqual(corps.commande.billets.length, 2);
+
+    const lu = await fetch(`${url}/api/billetterie/commande/${c.order_id}?t=${t}`);
+    assert.strictEqual(lu.status, 200);
+
+    const qr = await fetch(`${url}/api/billetterie/qr/${c.order_id}/${c.billets[0].numero}.png?t=${t}`);
+    assert.strictEqual(qr.status, 200);
+    assert.strictEqual(qr.headers.get('content-type'), 'image/png');
+
+    process.env.BILLETTERIE_OUVERTE = 'true';
+    const ouvert = await (await fetch(`${url}/api/billetterie/produits`)).json();
+    assert.strictEqual(ouvert.ferme, false);
+    assert.strictEqual(ouvert.produits.length, 4);
+  } finally {
+    if (avant === undefined) delete process.env.BILLETTERIE_OUVERTE; else process.env.BILLETTERIE_OUVERTE = avant;
+    server.close();
+  }
+});
