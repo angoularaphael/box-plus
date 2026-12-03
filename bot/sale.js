@@ -20,7 +20,16 @@ const {
 } = require('../lib/catalog-sale');
 const { saleContractMatches } = require('../lib/sale-contract-match');
 const { classifyMemberContracts, leftoverBlocksNewSale, pickKeepSaleId } = require('../lib/replace-existing-abo');
-const { orderNeedsAutoBadge } = require('../lib/billing-plan');
+const { orderNeedsAutoBadge, isComptantStyleProduct } = require('../lib/billing-plan');
+
+/** Offre sans droit au badge : comptant (y compris promo 12 mois et 4x sans frais). */
+function offerExcludesBadge(order = {}, productConfig = {}) {
+  if (productConfig.paiement_comptant === true || order.paiement_comptant === true) return true;
+  return (
+    isComptantStyleProduct(productConfig) ||
+    isComptantStyleProduct(order.product_snapshot || order)
+  );
+}
 const { isPendingOrFutureContract } = require('./cancel-sale');
 
 /** Vrai uniquement pour le produit Badge Deciplus (~34,99 €), jamais essai/coaching. */
@@ -3614,10 +3623,13 @@ async function recordSale(page, order, productConfig, memberId, gymConfig = {}, 
 
     const badgePolicy = await reconcileActiveBadges(page, memberId, gymConfig, {
       keepOne: Boolean(badgeProductConfig),
+      // Un badge deja paye n'est retire que si la nouvelle offre est comptant. Un changement
+      // d'offre en prelevement sans IBAN dans la commande (RIB deja sur la fiche) le garde.
       removeAll:
         productConfig.sale_type === 'abonnement' &&
         !badgeProductConfig &&
-        productConfig.auto_badge !== true,
+        productConfig.auto_badge !== true &&
+        offerExcludesBadge(order, productConfig),
     });
 
     if (badgeProductConfig) {
@@ -3899,6 +3911,7 @@ module.exports = {
   cancelSale: cancelSaleOnMember,
   buyAbonnement,
   buyCarteBadge,
+  offerExcludesBadge,
   isBadgeSale,
   isActiveBadgeContract,
   isActiveMembershipContract,
