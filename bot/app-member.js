@@ -115,7 +115,7 @@ async function readEcheances(page, memberId) {
               const date = (cells[1]?.innerText || '').trim();
               if (!/^\d{2}\/\d{2}\/\d{4}$/.test(date)) return null;
               const price = tr.querySelector('input[name^="price_"]')?.value || '';
-              const etat = tr.querySelector('input[name^="etat_"]')?.value || '';
+              const etat = tr.querySelector('[name^="etat_"]')?.value || '';
               return { date, price, etat, mode: (cells[5]?.innerText || '').trim().slice(0, 60) };
             })
             .filter(Boolean);
