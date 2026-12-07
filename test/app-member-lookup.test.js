@@ -106,6 +106,26 @@ describe('rapprochement app : lecture des contrats', () => {
     assert.equal(s.fin_contrat, '2027-10-24');
   });
 
+  it('comptant ou 259 € : badge compris dans l offre, sans contrat badge', () => {
+    for (const label of [
+      'COMPTANT 3 MOIS CONTRAT N°C2026-046649 vendu le 20/11/2026 20/11/2026 19/02/2027 89 jours restants',
+      '259€ EN 4X PRELEVEMENT CONTRAT N°C2026-1 vendu le 01/10/2026 01/10/2026 30/09/2027 300 jours restants',
+    ]) {
+      const s = summarizeContracts([{ label }], new Date('2026-12-07T10:00:00Z'));
+      assert.equal(s.badge_enregistre, true, label);
+      assert.equal(s.badge_inclus, true, label);
+    }
+  });
+
+  it('prelevement 4 semaines sans contrat badge : badge a faire', () => {
+    const s = summarizeContracts(
+      [{ label: 'ETUDIANTS 36,99€/4 SEMAINES SANS ENGAGEMENT CONTRAT N°C1 vendu le 23/11/2026 23/11/2026 24/10/2027 336 jours restants' }],
+      new Date('2026-12-07T10:00:00Z')
+    );
+    assert.equal(s.badge_enregistre, false);
+    assert.equal(s.badge_inclus, false);
+  });
+
   it('contrat en attente : pas encore actif', () => {
     const s = summarizeContracts([{ label: 'Offre promo 12 mois EN ATTENTE', isBadge: false }]);
     assert.equal(s.abonnement_actif, false);
