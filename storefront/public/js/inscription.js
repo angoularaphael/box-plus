@@ -2023,10 +2023,10 @@
       ? p.benefits
       : isLicenceLoisirsTrophy()
         ? [
-            '50 € : cout de votre licence FFB Boxe Loisirs',
-            'E-mail avec le formulaire médical après paiement',
-            'Dépôt du formulaire signé et de la pièce d’identité sur le site FFBoxe',
-            'Inscription combat débloquée dans le même navigateur après paiement',
+            '50 € pour la saison 2026-2027',
+            'Valable pour l\'ensemble des événements Boxing Center Trophy',
+            'Après le paiement : discipline et catégorie de poids sur le Trophy',
+            'Enregistré sur ton compte',
           ]
         : [
             'Accès aux 5 salles',
@@ -2650,8 +2650,8 @@
       </div>`
           : isLicenceLoisirsTrophy()
             ? `<div class="notice-important" style="margin:0 0 20px">
-        <strong>Licence loisirs Trophy</strong>
-        <p>Après le paiement, un e-mail envoie le formulaire médical FFB Boxe Loisirs. Pas de pièce d’identité sur la boutique : vous la déposez avec le formulaire signé sur le site de la FFBoxe.</p>
+        <strong>Frais de participation Trophy</strong>
+        <p>Après le paiement, tu reviens sur le Trophy pour choisir ta discipline et ton poids. 50 €, saison 2026-2027, pour l'ensemble des événements Boxing Center Trophy.</p>
       </div>`
           : isPaidSeanceEssai()
             ? `<div class="notice-important" style="margin:0 0 20px">
@@ -3215,28 +3215,24 @@
           <span class="success-burst">${Array.from({ length: 8 }, () => '<i></i>').join('')}</span>
           <div class="success-icon"></div>
         </div>
-        <h1>Licence payée</h1>
-        <p class="sub" style="margin-top:-4px">Merci — 50 €, licence FFB Boxe Loisirs. Le formulaire médical arrive par e-mail.</p>
+        <h1>Frais payés</h1>
+        <p class="sub" style="margin-top:-4px">Merci — 50 €, frais de participation saison 2026-2027. Tu reviens sur le Trophy pour choisir ton poids.</p>
         ${emailNote}
         <div class="info-box" style="text-align:left">
           <strong>Référence :</strong> ${state.orderId}<br />
-          <strong>Offre :</strong> Licence loisirs Trophy 20 — 50,00 €
+          <strong>Offre :</strong> Frais de participation Trophy, saison 2026-2027 — 50,00 €
         </div>
         <div class="info-box" style="text-align:left;margin-top:16px">
-          <strong>Procédure à suivre</strong>
+          <strong>Ensuite</strong>
           <ol style="margin:10px 0 0 18px;padding:0;line-height:1.55">
-            <li>Télécharger le formulaire médical FFB Boxe Loisirs.</li>
-            <li>Le faire remplir et tamponner par votre médecin.</li>
-            <li>Déposer le formulaire signé ainsi que votre pièce d’identité sur le site officiel de la FFBoxe.</li>
-            <li>Terminer l'inscription combat dans ce navigateur. Non licencié 48 h avant l'événement (10 décembre 2026) : exclu du Trophy 20.</li>
+            <li>Revenir sur le Trophy (le bouton ci-dessous, ou la redirection automatique).</li>
+            <li>Choisir ta discipline et ta catégorie de poids.</li>
+            <li>Ces infos sont enregistrées sur ton compte.</li>
           </ol>
         </div>
         <div class="success-actions" style="display:flex;flex-direction:column;gap:12px;margin-top:24px">
-          <a class="btn block" id="trophyContinueBtn" href="${trophyReturn}">Continuer l'inscription Trophy 20</a>
+          <a class="btn block" id="trophyContinueBtn" href="${trophyReturn}">Choisir mon poids sur le Trophy</a>
           <button type="button" class="btn secondary block" id="downloadContractBtn">Télécharger ma facture 50 €</button>
-          <a class="btn secondary block" href="/documents/licence-loisirs/licence-loisirs-ffboxe.pdf" target="_blank" rel="noopener">Formulaire licence loisirs (PDF)</a>
-          <a class="btn secondary block" href="/documents/licence-loisirs/certificat-medical-ffkmda-loisir.pdf" target="_blank" rel="noopener">Certificat médical (PDF)</a>
-          <a class="btn secondary block" href="/documents/licence-loisirs/charte-webmaster-licence-loisirs.pdf" target="_blank" rel="noopener">Charte webmaster licence (PDF)</a>
           <a href="${homeHref}" class="btn secondary block" id="confirmHomeBtn">Retour à l'accueil boutique</a>
         </div>
       </div>`;

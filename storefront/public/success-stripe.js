@@ -166,14 +166,14 @@ if (!successText) {
   /* legacy page */
 } else if (productId === 'licence-loisirs-trophy') {
   successText.textContent =
-    'Paiement enregistre. Un e-mail avec le formulaire medical arrive. Terminez l inscription combat dans le meme navigateur.';
+    'Paiement enregistre. Reviens sur le Trophy pour choisir ta discipline et ton poids.';
   const actions = document.getElementById('successActions');
   if (actions) {
     const a = document.createElement('a');
     const trophy = 'https://boxing-trophy-20.vercel.app/?paid=1' + (order ? '&order=' + encodeURIComponent(order) : '');
     a.href = trophy;
     a.className = 'btn';
-    a.textContent = 'Continuer l inscription Trophy 20';
+    a.textContent = 'Choisir mon poids sur le Trophy';
     actions.insertBefore(a, actions.firstChild);
   }
 } else if (orderType === 'materiel') {
