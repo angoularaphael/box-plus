@@ -428,6 +428,7 @@ const NOINDEX_PATHS = [
   '/contrat',
   '/gerer-abonnement',
   '/aventure',
+  '/visuel',
   '/balma',
   '/regulariser',
   '/checkout.html',
@@ -631,6 +632,7 @@ function robotsTxt() {
     'Disallow: /contrat',
     'Disallow: /gerer-abonnement',
     'Disallow: /aventure',
+    'Disallow: /visuel',
     'Disallow: /regulariser',
   ];
   return [
@@ -839,6 +841,12 @@ function registerSeo(app, publicDir) {
   });
   app.get(['/offre/29', '/offre/259', '/offre-29', '/offre-259', '/offre-29.html', '/offre-259.html',
     '/offres-speciales', '/offres-speciales.html'], (_req, res) => res.redirect(301, '/abonnements'));
+  app.get(['/visuel', '/visuel/'], (_req, res) => {
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
+    res.setHeader('Cache-Control', 'no-store');
+    res.type('text/html; charset=utf-8');
+    res.sendFile(path.join(publicDir, 'visuel', 'index.html'));
+  });
   app.get('/robots.txt', (_req, res) => res.type('text/plain').send(robotsTxt()));
   app.get('/llms.txt', (_req, res) => res.type('text/plain; charset=utf-8').send(llmsTxt()));
   app.get('/llms-full.txt', (_req, res) => res.type('text/plain; charset=utf-8').send(llmsFullTxt()));

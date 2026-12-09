@@ -3,7 +3,7 @@
  */
 const assert = require('assert');
 const path = require('path');
-const { buildSitemapXml, SITE_URL, FALLBACK_SITEMAP, findProduct } = require('../storefront/lib/seo');
+const { buildSitemapXml, SITE_URL, FALLBACK_SITEMAP, findProduct, robotsTxt } = require('../storefront/lib/seo');
 const { LANDINGS, renderLanding, landingJsonLd } = require('../storefront/lib/seo-landings');
 
 const xml = buildSitemapXml(path.join(__dirname, '..', 'storefront', 'public'));
@@ -24,7 +24,9 @@ assert.ok(xml.includes(`${SITE_URL}/boxe-femme-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/boxe-enfant-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/cross-training-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/llms.txt`));
+assert.ok(!xml.includes('/visuel'));
 assert.ok(!/box-plus\.vercel\.app/i.test(xml));
+assert.match(robotsTxt(), /Disallow: \/visuel/);
 
 const blade = findProduct('gants-boxe-blade-noir-blanc');
 assert.ok(blade);

@@ -7403,7 +7403,12 @@ function createApp() {
       setHeaders(res, filePath) {
         if (filePath.endsWith('.html')) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8');
-          if (filePath.replace(/\\/g, '/').includes('/admin/')) {
+          const norm = filePath.replace(/\\/g, '/');
+          if (norm.includes('/admin/')) {
+            res.setHeader('Cache-Control', 'no-store');
+          }
+          if (norm.includes('/visuel/')) {
+            res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
             res.setHeader('Cache-Control', 'no-store');
           }
         } else if (/\.(mp4|webm|jpg|jpeg|png|webp|woff2)$/i.test(filePath)) {
