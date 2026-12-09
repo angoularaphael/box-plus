@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="googlebot" content="noindex, nofollow, noarchive">
 <title>Offres de Noël 2026 | Boxing Center Toulouse</title>
-<meta name="description" content="Noël au Boxing Center : 3 mois à 99 € au lieu de 150 €, 6 mois à 149 € au lieu de 250 €. Badge et frais d'inscription inclus. Paiement comptant, 3x CB ou 3x PayPal. Portet : CAWL et PayPal Noble Art Portésien.">
+<meta name="description" content="Noël au Boxing Center : 3 mois à 99 € au lieu de 150 €, 6 mois à 149 € au lieu de 250 €. Badge et frais d'inscription inclus. Paiement CB, 3x CB ou PayPal.">
 <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
 <link rel="shortcut icon" href="/assets/favicon.ico">
 <link rel="icon" href="/assets/favicon.png" type="image/png">
@@ -16,11 +16,11 @@
 <meta property="og:locale" content="fr_FR">
 <meta property="og:url" content="https://boutique.boxingcenter.fr/visuel">
 <meta property="og:title" content="Offres de Noël 2026 | Boxing Center Toulouse">
-<meta property="og:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. Comptant, 3x CB ou 3x PayPal.">
+<meta property="og:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. CB, 3x CB ou PayPal.">
 <meta property="og:image" content="https://boutique.boxingcenter.fr/visuel/img/santa_punch.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Offres de Noël 2026 | Boxing Center Toulouse">
-<meta name="twitter:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. Comptant, 3x CB ou 3x PayPal.">
+<meta name="twitter:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. CB, 3x CB ou PayPal.">
 <meta name="twitter:image" content="https://boutique.boxingcenter.fr/visuel/img/santa_punch.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -416,7 +416,7 @@ section{position:relative}
 /* ---------- Paiement ---------- */
 .payment{background:var(--navy);overflow:hidden}
 .payment::before{content:"";position:absolute;inset:0;background:url('/visuel/img/gloves_pair.jpg') right center/contain no-repeat;opacity:.18;mask-image:linear-gradient(90deg,transparent 30%,#000);-webkit-mask-image:linear-gradient(90deg,transparent 30%,#000)}
-.pay-grid{position:relative;display:grid;grid-template-columns:repeat(2,1fr);gap:20px;margin-top:44px}
+.pay-grid{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
 @media (max-width:900px){.pay-grid{grid-template-columns:1fr}}
 .pay-card{border-radius:20px;padding:26px;background:rgba(7,11,20,.55);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.1);transition:transform .35s var(--ease),border-color .35s}
 .pay-card:hover{transform:translateY(-6px);border-color:rgba(242,196,107,.5)}
@@ -544,6 +544,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       </div>
     </div>
 
+    <div class="gym-pick reveal" style="margin-bottom:28px">
+      <label>Ta salle</label>
+      <div class="chips" id="gymChips"></div>
+    </div>
     <div class="cards">
       <article class="card reveal" id="offre-3" data-tilt data-total="9900" data-was="15000">
         <div class="card-shine"></div>
@@ -660,7 +664,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
     <h2 class="h2 reveal" data-d="1">Trois rounds,<br><em>et c'est réglé.</em></h2>
     <div class="round-grid">
       <article class="round reveal"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v9H4v-9M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 110-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 100-5C13 2 12 7 12 7z"/></svg></div><small>Round 1</small><h3>Tu choisis</h3><p>3 ou 6 mois, ta salle, et si c'est pour toi ou pour quelqu'un d'autre.</p></article>
-      <article class="round reveal" data-d="1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><small>Round 2</small><h3>Tu paies</h3><p>Comptant par carte ou PayPal, ou en 3x CB / 3x PayPal. Les dates s'affichent avant de valider.</p></article>
+      <article class="round reveal" data-d="1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><small>Round 2</small><h3>Tu paies</h3><p>CB, 3x CB ou PayPal. Les dates s'affichent avant de valider.</p></article>
       <article class="round reveal" data-d="2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11V7a5 5 0 0110 0v4"/><rect x="4" y="11" width="16" height="10" rx="2"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></div><small>Round 3</small><h3>Tu passes le badge</h3><p>Tu récupères ton badge à l'accueil et tu montes sur le tapis. Pas de dossier, pas de prélèvement qui traîne.</p></article>
     </div>
   </div>
@@ -671,7 +675,11 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
   <div class="wrap" style="position:relative">
     <span class="kicker reveal" style="color:var(--gold-l)"><span class="rn">6</span>Le paiement</span>
     <h2 class="h2 reveal" data-d="1">En une fois<br><em>ou en plusieurs.</em></h2>
-    <p class="lead reveal" data-d="2">Sur Minimes, Ramonville, États-Unis et Saint-Cyprien : carte, PayPal Boxing Center, 3x CB ou 3x PayPal. À Portet : carte CAWL et PayPal Noble Art Portésien, y compris en 3x.</p>
+    <p class="lead reveal" data-d="2">Même chose que sur la boutique : CB, 3x CB ou PayPal. Tu choisis ta salle, les moyens suivent.</p>
+    <div class="gym-pick reveal" data-d="2" style="margin-top:22px">
+      <label>Ta salle</label>
+      <div class="chips" id="gymChips2"></div>
+    </div>
     <div class="pay-grid" id="payGrid"></div>
   </div>
 </section>
@@ -686,7 +694,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
     </div>
     <div class="reveal" data-d="1">
       <details open><summary>Le prix affiché, c'est vraiment tout&nbsp;?<i></i></summary><p>Oui. Le badge et les frais d'inscription sont déjà dans les 99 € ou les 149 €. Il n'y a rien à rajouter au moment de payer.</p></details>
-      <details><summary>Comment marche le paiement en plusieurs fois&nbsp;?<i></i></summary><p>Tu paies en 3x CB ou en 3x PayPal, sans frais : une part tout de suite, puis une part chaque mois. Sur les salles Boxing Center, le PayPal est celui du club. À Portet, c'est le PayPal Noble Art Portésien. Pas de 4x.</p></details>
+      <details><summary>Comment marche le paiement en plusieurs fois&nbsp;?<i></i></summary><p>En 3x CB, tu paies en trois fois par carte, sans frais. Avec PayPal, c'est en une fois, ou en 3x si ton compte est éligible. Tu choisis ta salle au moment de payer, comme sur la boutique.</p></details>
       <details><summary>Est-ce qu'il y a un prélèvement après&nbsp;?<i></i></summary><p>Non. Une fois les 3 ou 6 mois payés, c'est fini. Pas de reconduction, pas de prélèvement automatique sur ton compte.</p></details>
       <details><summary>Je peux l'offrir à quelqu'un&nbsp;?<i></i></summary><p>Bien sûr. Tu fais l'inscription avec le nom de la personne, et elle n'a plus qu'à venir chercher son badge à l'accueil.</p></details>
       <details><summary>Jusqu'à quand je peux en profiter&nbsp;?<i></i></summary><p>Les offres s'arrêtent le 31 décembre 2026 à minuit. Après, on repasse aux tarifs habituels.</p></details>
@@ -760,9 +768,9 @@ const GYMS = [
 let gym = 'minimes';
 const isPortet = () => gym === 'portet';
 
-function renderChips(){ return;
+function renderChips(){
   ['gymChips','gymChips2'].forEach(id => {
-    const box = document.getElementById(id);
+    const box = document.getElementById(id); if (!box) return;
     box.innerHTML = GYMS.map(g => `<button class="chip" type="button" data-gym="${g.id}" aria-pressed="${g.id===gym}">${g.n}</button>`).join('');
   });
 }
@@ -786,9 +794,9 @@ function schedule(total, n){
   });
 }
 const MODES = {
-  cash: {tab:'Comptant', n:1, who:() => isPortet() ? LOGO.cawl + LOGO.paypal : LOGO.cb + LOGO.paypal, note: isPortet() ? 'Une fois par carte CAWL ou PayPal Noble Art Portésien.' : 'Une fois par carte ou PayPal Boxing Center.'},
+  cash: {tab:'CB', n:1, who:() => LOGO.cb, note:'Paiement en une fois par carte.'},
   cb3:  {tab:'3x CB', n:3, who:() => LOGO.cb, note:'Trois échéances par carte, une aujourd\'hui puis une tous les 30 jours.'},
-  pp3:  {tab:'3x PayPal', n:3, who:() => LOGO.paypal, note: isPortet() ? 'Trois échéances via PayPal Noble Art Portésien.' : 'Trois échéances via PayPal Boxing Center.'}
+  paypal: {tab:'PayPal', n:1, who:() => LOGO.paypal, note:'En une fois, ou en 3x si ton compte PayPal est éligible.'}
 };
 LOGO.ppnapText = LOGO.paypal;
 
@@ -802,13 +810,13 @@ function renderPlans(){
     const total = +card.dataset.total;
     const box = $('[data-plan]', card);
     let mode = card.dataset.mode || 'cb3';
-    if (mode === 'scalapay' || mode === 'paypal4') mode = 'cb3';
-    if (isPortet() && mode === 'cb3') mode = 'pp3';
+    if (mode === 'scalapay' || mode === 'paypal4' || mode === 'pp3') mode = 'cb3';
+    if (!MODES[mode]) mode = 'cb3';
     card.dataset.mode = mode;
     const tabs = Object.entries(MODES).map(([k, v]) =>
-      `<button type="button" class="plan-tab" role="tab" data-mode="${k}" aria-selected="${k===mode}" ${k==='cb3' && isPortet() ? 'hidden' : ''}>${v.tab}</button>`).join('');
-    box.innerHTML = `<div class="plan-tabs" role="tablist" style="grid-template-columns:repeat(${isPortet()?2:3},1fr)">${tabs}</div><div class="plan-panel" role="tabpanel">${planHTML(total, mode)}</div>`;
-    $('[data-logos]', card).innerHTML = isPortet() ? LOGO.cawl + LOGO.paypal : LOGO.cb + LOGO.paypal;
+      `<button type="button" class="plan-tab" role="tab" data-mode="${k}" aria-selected="${k===mode}">${v.tab}</button>`).join('');
+    box.innerHTML = `<div class="plan-tabs" role="tablist" style="grid-template-columns:repeat(3,1fr)">${tabs}</div><div class="plan-panel" role="tabpanel">${planHTML(total, mode)}</div>`;
+    $('[data-logos]', card).innerHTML = LOGO.cb + LOGO.paypal;
   });
 }
 document.addEventListener('click', e => {
@@ -822,13 +830,11 @@ function renderPayGrid(){
   const ex3 = schedule(9900, 3);
   const three = `3 x 33,00 € — aujourd'hui, ${ex3[1].d}, ${ex3[2].d}`;
   const cards = [
-    {logo: LOGO.cb, h:'Comptant CB', p:'Une fois par carte, sur Minimes, Ramonville, États-Unis et Saint-Cyprien.', ex:`<b>3 mois</b> : 99,00 € · <b>6 mois</b> : 149,00 €`},
-    {logo: LOGO.paypal, h:'PayPal Boxing Center', p:'Comptant ou 3x PayPal, avec le compte PayPal du club.', ex:`<b>3 mois à 99 €</b> : ${three}.`},
+    {logo: LOGO.cb, h:'CB', p:'Une fois par carte, et c\'est réglé.', ex:`<b>3 mois</b> : 99,00 € · <b>6 mois</b> : 149,00 €`},
     {logo: LOGO.cb, h:'3x CB', p:'Trois paiements par carte, un aujourd\'hui puis un tous les 30 jours.', ex:`<b>3 mois à 99 €</b> : ${three}.`},
-    {logo: LOGO.cawl + LOGO.paypal, h:'Portet', p:'Carte CAWL, ou PayPal Noble Art Portésien en 1x ou 3x.', ex:`<b>3 mois à 99 €</b> : ${three}.`}
+    {logo: LOGO.paypal, h:'PayPal', p:'En une fois, ou en 3x si ton compte est éligible.', ex:`<b>3 mois à 99 €</b> : ${three}.`}
   ];
-  g.style.gridTemplateColumns = isPortet() ? '' : '';
-  g.innerHTML = cards.map((c,i) => `<article class="pay-card">${c.logo}<h3>${c.h}</h3><p>${c.p}</p><p class="ex">${c.ex}</p></article>`).join('');
+  g.innerHTML = cards.map((c) => `<article class="pay-card">${c.logo}<h3>${c.h}</h3><p>${c.p}</p><p class="ex">${c.ex}</p></article>`).join('');
 }
 
 
@@ -1296,11 +1302,11 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
     badge:'<svg class="ico" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="12" y="10" width="40" height="46" rx="6"/><path d="M26 10V6h12v4"/><circle cx="32" cy="28" r="8"/><path d="M20 48c2-6 7-9 12-9s10 3 12 9"/></svg>'
   };
   const G = [
-    ['01','Minimes','Le ring et la rangée de sacs en cuir','12 rue de Fenouillet, 31200 Toulouse','CB · PayPal Boxing Center · 3x','ring','v1'],
-    ['02','Ramonville','La cage de MMA','33 rue des Ormes, 31520 Ramonville-Saint-Agne','CB · PayPal Boxing Center · 3x','cage','v2'],
-    ['03','États-Unis','Deux rings côte à côte','388 avenue des États-Unis, 31200 Toulouse','CB · PayPal Boxing Center · 3x','two','v1'],
-    ['04','Saint-Cyprien','La grande fresque au-dessus du ring','11 rue Sainte-Lucie, 31300 Toulouse','CB · PayPal Boxing Center · 3x','mural','v2'],
-    ['05','Portet','600 m², un ring, une cage, 24 sacs','61 route d\'Espagne, 31120 Portet-sur-Garonne','CAWL · PayPal Noble Art Portésien · 3x','big','v1']
+    ['01','Minimes','Le ring et la rangée de sacs en cuir','12 rue de Fenouillet, 31200 Toulouse','CB · 3x CB · PayPal','ring','v1'],
+    ['02','Ramonville','La cage de MMA','33 rue des Ormes, 31520 Ramonville-Saint-Agne','CB · 3x CB · PayPal','cage','v2'],
+    ['03','États-Unis','Deux rings côte à côte','388 avenue des États-Unis, 31200 Toulouse','CB · 3x CB · PayPal','two','v1'],
+    ['04','Saint-Cyprien','La grande fresque au-dessus du ring','11 rue Sainte-Lucie, 31300 Toulouse','CB · 3x CB · PayPal','mural','v2'],
+    ['05','Portet','600 m², un ring, une cage, 24 sacs','61 route d\'Espagne, 31120 Portet-sur-Garonne','CB · 3x CB · PayPal','big','v1']
   ];
   box.innerHTML = G.map((g, i) => `<div class="door-w reveal" data-d="${i % 3}">
       <div class="door-in">${I[g[5]]}<h3>${g[1]}</h3><span class="sig">${g[2]}</span><span class="adr">${g[3]}</span><span class="pay-n">${g[4]}</span></div>
