@@ -83,6 +83,11 @@ function run() {
       .deciplus_product_search,
     'OFFRE PROMO 12'
   );
+  // Offres avec leur propre tuile : jamais remplacées par OFFRE PROMO 12 MOIS ni BABY BOXE en 3x.
+  for (const [id, amount] of [['noel-3-mois', 99], ['noel-6-mois', 149], ['comptant-3-mois', 150], ['comptant-6-mois', 250]]) {
+    assert.equal(resolveScalapayDeciplus({ id }, { payment: { amount } }), null, id);
+    assert.equal(resolveScalapayDeciplus({}, { product_id: id, payment: { amount } }), null, `${id} via commande`);
+  }
 
   assert.equal(isPayplugPaymentPaid({ is_paid: true, payment_method: { type: 'scalapay' } }), true);
   assert.equal(
