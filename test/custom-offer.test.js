@@ -59,7 +59,7 @@ test('buildCustomOfferProduct comptant 1× ou 4×', () => {
   assert.equal(p.subsection, 'comptant');
   assert.equal(p.requires_iban, false);
   assert.equal(p.supports_installment_choice, true);
-  assert.equal(p.installments_note, 'En une fois, PayPal 4× sans frais ou CB 3×/4×');
+  assert.equal(p.installments_note, 'En une fois, PayPal 4× sans frais ou CB en 3 fois');
   assert.equal(p.badge, '1× ou fractionné');
   assert.equal(p.price_cents, 25900);
 });
@@ -72,8 +72,8 @@ test('offre perso Scalapay 4× : flag, copie, bornes 5–2000 €', () => {
   assert.equal(p.supports_scalapay, true);
   assert.equal(p.supports_installment_choice, true);
   assert.equal(p.requires_iban, false);
-  assert.equal(p.installments_note, 'En une fois, PayPal 4× sans frais ou CB 3×/4×');
-  assert.match(p.description, /CB 3× sans frais \/ 4×/);
+  assert.equal(p.installments_note, 'En une fois, PayPal 4× sans frais ou CB en 3 fois');
+  assert.match(p.description, /CB en 3 fois/);
   assert.equal(productSnapshot(p).supports_scalapay, true);
   assert.equal(productSupportsScalapay(productSnapshot(p)), true);
   assert.throws(

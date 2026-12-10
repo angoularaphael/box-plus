@@ -4,7 +4,15 @@ const assert = require('node:assert/strict');
 const fs = require('fs');
 const path = require('path');
 const { findEnrichedProduct, getEnrichedProducts } = require('../storefront/lib/merch');
-const { isAdultFixedTermComptant, productSupportsInstallmentChoice, productSupportsScalapay } = require('../lib/billing-plan');
+const {
+  isAdultFixedTermComptant,
+  isNoelOffer,
+  scalapayMaxInstallments,
+  splitInstallmentCents,
+  productSupportsInstallmentChoice,
+  productSupportsScalapay,
+  normalizePaymentPlan,
+} = require('../lib/billing-plan');
 const { robotsTxt, buildSitemapXml } = require('../storefront/lib/seo');
 const { resolveProductConfig } = require('../bot/catalog');
 
@@ -116,4 +124,18 @@ test('page visuel : CTA vers inscription, pas dans le sitemap', () => {
   const xml = buildSitemapXml(path.join(__dirname, '..', 'storefront', 'public'));
   assert.ok(!xml.includes('/visuel'));
   assert.match(robotsTxt(), /Disallow: \/visuel/);
+});
+
+test('offres Noel : 3x CB seulement, pas de 4x', () => {
+  const three = findEnrichedProduct('noel-3-mois');
+  const six = findEnrichedProduct('noel-6-mois');
+  for (const p of [three, six]) {
+    assert.equal(isNoelOffer(p), true);
+    assert.equal(scalapayMaxInstallments(p), 3);
+    assert.equal(normalizePaymentPlan('4x', p), null);
+    assert.equal(normalizePaymentPlan('scalapay', p), 'scalapay');
+  }
+  assert.equal(normalizePaymentPlan('4x', { id: 'comptant-12-mois' }), '4x');
+  assert.deepEqual(splitInstallmentCents(9900, 3), [3300, 3300, 3300]);
+  assert.equal(splitInstallmentCents(14900, 3).reduce((a, b) => a + b, 0), 14900);
 });

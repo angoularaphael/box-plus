@@ -8,6 +8,24 @@
     return d.innerHTML;
   }
 
+  function isNoelOffer(product) {
+    const ids = [product?.id, product?.legacy_id].map((id) => String(id || '').toLowerCase());
+    if (ids.some((id) => /^noel-(3|6)-mois$/.test(id))) return true;
+    return /\bno[eë]l\s*(3|6)\s*mois\b/i.test(String(product?.name || product?.display_name || ''));
+  }
+
+  function euroFromCents(cents) {
+    return (Number(cents) / 100).toFixed(2).replace('.', ',');
+  }
+
+  function splitInstallmentCents(totalCents, count) {
+    const total = Math.max(0, Math.round(Number(totalCents) || 0));
+    const n = Math.max(2, Math.min(12, Math.round(Number(count) || 3)));
+    const base = Math.floor(total / n);
+    const rem = total - base * n;
+    return Array.from({ length: n }, (_, i) => base + (i < rem ? 1 : 0));
+  }
+
   function hasInstallmentChoice(product) {
     const id = String(product.id || '');
     const legacy = String(product.legacy_id || '');
@@ -31,8 +49,9 @@
   function formatPaymentMode(product) {
     if (!product.requires_payment) return 'Gratuit';
     if (hasInstallmentChoice(product)) {
+      if (isNoelOffer(product)) return 'En une fois, ou en 3 fois par CB';
       const quart = ((Number(product.price_cents || 0) / 100) / 4).toFixed(2).replace('.', ',');
-      return `En une fois, ou 4× sans frais : ${quart} € PayPal ou CB`;
+      return `En une fois, CB en 3 fois, ou 4× PayPal ${quart} €`;
     }
     if (/comptant/i.test(product.name || '') || product.subsection === 'comptant') {
       return 'Paiement unique — pas de prélèvement';
@@ -77,15 +96,15 @@
     }
     if (product.description) return product.description;
     if (/baby\s*boxe/i.test(n)) {
-      return 'Éveil sportif et boxe ludique pour les tout-petits, encadrés par des coachs spécialisés, sur toute la saison. 1×, ou plusieurs fois par CB (3× sans frais / 4× +1,5 %), ou via PayPal si éligible.';
+      return 'Éveil sportif et boxe ludique pour les tout-petits, encadrés par des coachs spécialisés, sur toute la saison. 1×, ou 3 fois par CB, ou via PayPal si éligible.';
     }
     if (/educative|éducative/i.test(n)) {
-      return 'Boxe éducative pour enfants et ados : technique, respect et confiance en soi, tout au long de la saison. 1×, ou plusieurs fois par CB (3× sans frais / 4× +1,5 %), ou via PayPal si éligible.';
+      return 'Boxe éducative pour enfants et ados : technique, respect et confiance en soi, tout au long de la saison. 1×, ou 3 fois par CB, ou via PayPal si éligible.';
     }
     if (hasInstallmentChoice(product) || /comptant/i.test(n) || product.subsection === 'comptant') {
       const dur = formatDuration(product);
       if (hasInstallmentChoice(product)) {
-        return `Réglez en une fois, ou en plusieurs fois par CB (3× sans frais ou 4× +1,5 %) (${dur}).`;
+        return `Réglez en une fois, ou en 3 fois par CB (${dur}).`;
       }
       return `Réglez une seule fois et entraînez-vous pendant ${dur} : accès illimité aux salles et à toutes les disciplines, sans aucun prélèvement mensuel.`;
     }
@@ -111,15 +130,25 @@
 
   function fourXSchedulePreview(product) {
     if (!hasInstallmentChoice(product) || !product.requires_payment) return '';
-    const total = Number(product.price_cents || 0) / 100;
-    if (!(total > 0)) return '';
+    const totalCents = Number(product.price_cents || 0);
+    if (!(totalCents > 0)) return '';
+    const n = 3;
+    const parts = splitInstallmentCents(totalCents, n);
+    const today = new Date();
+    const items = parts
+      .map((cents, i) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() + i * 30);
+        const when = i === 0 ? 'Aujourd’hui' : formatFrDate(d);
+        const rank = i === 0 ? '1re' : `${i + 1}e`;
+        return `<li><strong>${when}</strong> — ${rank} échéance : ${euroFromCents(cents)}&nbsp;€</li>`;
+      })
+      .join('');
     return `
       <div class="fourx-schedule fourx-schedule--card">
-        <p class="fourx-schedule__title">CB — paiement en plusieurs fois</p>
-        <p class="fourx-schedule__lead"><strong>3× sans frais</strong> ou <strong>4× avec 1,5&nbsp;% de frais</strong> (à votre charge)</p>
-        <p class="fourx-schedule__note">Montant total ${total.toFixed(2).replace('.', ',')}&nbsp;€. Sur Scalapay, le détail des échéances s’affiche avant validation.</p>
-        <p class="fourx-schedule__note">Si Scalapay refuse votre carte, écrivez à <a href="mailto:boxingcenter31@gmail.com">boxingcenter31@gmail.com</a> : nous allons vous proposer une solution de paiement alternative.</p>
-        <p class="fourx-schedule__note">PayPal : 4× sans frais si éligible (montant total affiché par PayPal).</p>
+        <p class="fourx-schedule__title">Paiement en 3 fois par CB</p>
+        <ul>${items}</ul>
+        <p class="fourx-schedule__note">Montant total ${euroFromCents(totalCents)}&nbsp;€. Dates indicatives, tous les 30 jours.</p>
       </div>`;
   }
 

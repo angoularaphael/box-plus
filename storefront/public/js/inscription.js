@@ -501,9 +501,30 @@
     return null;
   }
 
+  function isNoelOffer(p) {
+    const ids = [p?.id, p?.legacy_id].map((id) => String(id || '').toLowerCase());
+    if (ids.some((id) => /^noel-(3|6)-mois$/.test(id))) return true;
+    return /\bno[eë]l\s*(3|6)\s*mois\b/i.test(String(p?.name || p?.display_name || ''));
+  }
+
   function isAdultFixedTermComptant(p) {
     return [p?.id, p?.legacy_id].some((id) => /^comptant-(3|6|12)-mois$/i.test(String(id || ''))) ||
+      isNoelOffer(p) ||
       /\bCOMPTANT\s*(3|6|12)\s*MOIS\b/i.test(String(p?.name || p?.display_name || ''));
+  }
+
+  function euroFromCents(cents) {
+    return (Number(cents) / 100).toFixed(2).replace('.', ',');
+  }
+
+  function splitInstallmentCents(totalCents, count) {
+    const total = Math.max(0, Math.round(Number(totalCents) || 0));
+    const n = Math.max(2, Math.min(12, Math.round(Number(count) || 3)));
+    const base = Math.floor(total / n);
+    const rem = total - base * n;
+    const out = [];
+    for (let i = 0; i < n; i++) out.push(base + (i < rem ? 1 : 0));
+    return out;
   }
 
   function supportsInstallmentChoice(p) {
@@ -582,20 +603,9 @@
     return /BABY\s*BOXE/i.test(title) || /BOXE\s*[EÉ]DUCATIVE/i.test(title);
   }
 
-  function scalapayHelpHtml(feesHint, refusalHelp) {
-    const fees =
-      feesHint ||
-      'Scalapay : 3× sans frais pour vous, ou 4× avec 1,5 % de frais (à votre charge).';
-    const help =
-      refusalHelp ||
-      'Si Scalapay refuse votre carte, écrivez à boxingcenter31@gmail.com en expliquant votre situation : nous allons vous proposer une solution de paiement alternative.';
+  function scalapayHelpHtml() {
     return `<div class="scalapay-help" role="note">
-      <p class="scalapay-help__fees"><strong>Frais Scalapay :</strong> ${esc(fees)}</p>
       <p class="scalapay-help__mobile">Sur mobile (surtout iPhone), laissez charger 2 à 5&nbsp;s : la page de connexion s’affiche ensuite. Si elle reste blanche, revenez et appuyez sur « Continuer le paiement ».</p>
-      <p class="scalapay-help__refusal">${esc(help).replace(
-        /boxingcenter31@gmail\.com/g,
-        '<a href="mailto:boxingcenter31@gmail.com">boxingcenter31@gmail.com</a>'
-      )}</p>
     </div>`;
   }
 
@@ -672,7 +682,7 @@
     return ((Number(product?.price_cents || 0) / 100) / 4).toFixed(2).replace('.', ',');
   }
 
-  function buildFourXScheduleHtml(quartLabel, mode = 'card', totalLabel = '') {
+  function buildFourXScheduleHtml(quartLabel, mode = 'card', totalLabel = '', opts = {}) {
     const today = new Date();
     const dates = [0, 30, 60, 90].map((days) => {
       const d = new Date(today);
@@ -705,20 +715,24 @@
         </ul>
       </div>`;
     }
-    if (mode === 'scalapay') {
+    if (mode === 'scalapay' || mode === 'paypal') {
+      const n = mode === 'paypal' ? 4 : Number(opts.count) > 0 ? Number(opts.count) : 3;
+      const totalCents = Number(opts.totalCents);
+      const parts = Number.isFinite(totalCents) && totalCents > 0 ? splitInstallmentCents(totalCents, n) : null;
+      const title = mode === 'paypal' ? 'PayPal 4× — prochaines échéances' : `Paiement en ${n} fois par CB`;
+      const lis = Array.from({ length: n }, (_, i) => {
+        const d = new Date(today);
+        d.setDate(d.getDate() + i * 30);
+        const when = i === 0 ? 'Aujourd’hui' : formatFrDate(d);
+        const rank = i === 0 ? '1re' : `${i + 1}e`;
+        const amt = parts ? ` : ${euroFromCents(parts[i])}&nbsp;€` : '';
+        return `<li><strong>${when}</strong> — ${rank} échéance${amt}</li>`;
+      }).join('');
       return `
       <div class="fourx-schedule__inner">
-        <p class="fourx-schedule__title">CB — paiement en plusieurs fois</p>
-        <p class="fourx-schedule__lead">Vous choisissez : <strong>3× sans frais</strong>, ou <strong>4× avec 1,5&nbsp;% de frais</strong> (à votre charge).</p>
-        <p class="fourx-schedule__note">Montant total : ${totalLabel || 'celui de l’offre'}. Sur Scalapay, le détail des échéances s’affiche avant validation.</p>
-      </div>`;
-    }
-    if (mode === 'paypal') {
-      return `
-      <div class="fourx-schedule__inner">
-        <p class="fourx-schedule__title">PayPal 4× sans frais</p>
-        <p class="fourx-schedule__lead"><strong>Aucun frais supplémentaire</strong> si votre compte PayPal est éligible (Pay Later).</p>
-        <p class="fourx-schedule__note">PayPal affiche le <strong>montant total</strong>. Le 4× n’apparaît que si vous êtes éligible — sinon le paiement se fait en une fois. Ce n’est <strong>pas</strong> le paiement CB en plusieurs fois.</p>
+        <p class="fourx-schedule__title">${title}</p>
+        <ul>${lis}</ul>
+        <p class="fourx-schedule__note">Montant total : ${totalLabel || 'celui de l’offre'}. Dates indicatives, tous les 30 jours.</p>
       </div>`;
     }
     return `
@@ -880,10 +894,13 @@
       return `Montant total : <strong>${amount}</strong> — une fois, ou <strong>PayPal 4× sans frais</strong> si éligible`;
     }
     if (supportsScalapay(product) || supportsInstallmentChoice(product)) {
-      if (isAdultFixedTermComptant(product)) {
-        return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB</strong> (Scalapay 3×/4×), ou <strong>PayPal 4× sans frais</strong> si éligible`;
+      if (isNoelOffer(product)) {
+        return `Montant total : <strong>${amount}</strong> — une fois, ou <strong>CB en 3 fois</strong>`;
       }
-      return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB</strong> (3×/4×), ou <strong>4× CB puis RIB</strong>`;
+      if (isAdultFixedTermComptant(product)) {
+        return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3 fois</strong>, ou <strong>PayPal 4× sans frais</strong> si éligible`;
+      }
+      return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3 fois</strong>, ou <strong>4× CB puis RIB</strong>`;
     }
     if (isComptantLikeProduct(product)) {
       return `Paiement de : <strong>${amount}</strong>`;
@@ -1375,7 +1392,11 @@
             ? '4x'
             : 'once';
     const showPaypalOnce = portetViaCawl ? false : payFlags.showPaypal;
-    const showPaypalFour = portetViaCawl ? portetPaypal4x : payFlags.showPaypal;
+    const showPaypalFour = isNoelOffer(p)
+      ? false
+      : portetViaCawl
+        ? portetPaypal4x
+        : payFlags.showPaypal;
     const showPaypal = showPaypalOnce || showPaypalFour;
     const portetViaPaypal = !portetViaCawl && payFlags.portetViaPaypal === true && showPaypal;
     const cardLogoKind = portetViaPaypal ? 'card-paypal' : 'card';
@@ -1468,7 +1489,7 @@
               <input type="radio" name="payment_plan" value="scalapay" ${defaultPlan === 'scalapay' ? 'checked' : ''} />
               <span class="billing-choice-text">
                 <strong>CB en plusieurs fois</strong>
-                <small>3× sans frais · ou 4× avec 1,5&nbsp;% de frais</small>
+                <small>3 échéances CB</small>
               </span>
             </label>`
                 : ''
@@ -1497,10 +1518,7 @@
             }
           </div>
           <div id="fourXSchedule" class="fourx-schedule" style="display:none" aria-live="polite"></div>
-          <div id="scalapayHelpBox" style="display:none;margin-top:12px">${scalapayHelpHtml(
-            payFlags.scalapayFeesHint,
-            payFlags.scalapayRefusalHelp
-          )}</div>
+          <div id="scalapayHelpBox" style="display:none;margin-top:12px">${scalapayHelpHtml()}</div>
           <div id="paypalFourHelp" class="paypal-four-help" style="display:none;margin-top:12px" role="note">
             <p><strong>PayPal 4× sans frais</strong> — distinct du paiement CB en plusieurs fois${payplug4xPrelev ? ' et du 4× CB puis RIB' : ''}. Aucun frais ajouté si Pay Later est proposé sur votre compte.</p>
           </div>
@@ -1716,11 +1734,17 @@
         if (schedule) {
           schedule.style.display = isScalapay || isPaypalFour || isRibFour ? '' : 'none';
           if (isScalapay) {
-            schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'scalapay', dueLabelNow());
+            schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'scalapay', dueLabelNow(), {
+              count: 3,
+              totalCents: dueCentsNow(),
+            });
           } else if (isRibFour) {
             schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'payplug_prelevement', dueLabelNow());
           } else if (isPaypalFour) {
-            schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'paypal', dueLabelNow());
+            schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'paypal', dueLabelNow(), {
+              count: 4,
+              totalCents: dueCentsNow(),
+            });
           }
         }
         if (addrBox) {

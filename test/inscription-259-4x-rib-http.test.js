@@ -155,9 +155,10 @@ test('tunnel inscription navigateur — Baby Boxe Scalapay et option 4× CB puis
   }
   await page.check('input[name="payment_plan"][value="scalapay"]');
 
-  const helpText = await page.locator('#scalapayHelpBox').innerText();
-  assert.match(helpText, /1,?5\s*%|sans frais/i, 'frais Scalapay affichés');
-  assert.match(helpText, /boxingcenter31@gmail\.com/i, 'email d’aide affiché');
+  await page.waitForSelector('#fourXSchedule', { timeout: 5000 });
+  const schedText = await page.locator('#fourXSchedule').innerText();
+  assert.match(schedText, /échéance|Aujourd/i, 'dates d’échéances affichées');
+  assert.doesNotMatch(schedText, /1,?5\s*%/);
 
   const addrVisible = await page.locator('#scalapayAddress').isVisible();
   assert.equal(addrVisible, true, 'adresse Scalapay visible');

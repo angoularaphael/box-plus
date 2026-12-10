@@ -13,7 +13,7 @@ const SCALAPAY_UNAVAILABLE_MESSAGE =
   'Le paiement CB en plusieurs fois n’est pas disponible pour le moment. Vous pouvez régler par carte en une fois.';
 
 const SCALAPAY_FEES_HINT =
-  'Scalapay : 3× sans frais pour vous, ou 4× avec 1,5 % de frais (à votre charge).';
+  'Paiement en 3 fois par CB : aujourd’hui, puis deux échéances à 30 jours d’intervalle.';
 
 const SCALAPAY_REFUSAL_HELP =
   'Si Scalapay refuse votre carte, écrivez à boxingcenter31@gmail.com en expliquant votre situation : nous allons vous proposer une solution de paiement alternative.';
@@ -269,9 +269,8 @@ async function createFourTimesPayment({
 }
 
 /**
- * Scalapay (3×/4×) via PayPlug APM — montant total garanti au marchand.
+ * Scalapay (3×) via PayPlug APM — montant total garanti au marchand.
  * Différent d’Oney : champ `amount` (pas `authorized_amount`) + payment_method "scalapay".
- * Le client choisit 3× ou 4× sur la page Scalapay après redirect.
  */
 async function createScalapayPayment({
   order = null,

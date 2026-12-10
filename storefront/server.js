@@ -52,6 +52,7 @@ const {
   productSupportsInstallmentChoice,
   productSupportsScalapay,
   isAdultFixedTermComptant,
+  isNoelOffer,
   gymSupportsScalapay,
   supportsScalapayCheckout,
   requiresIbanForPlan,
@@ -4441,11 +4442,20 @@ function createApp() {
         return res.status(400).json({
           ok: false,
           code: 'comptant_rib_forbidden',
-          error: 'Ces abonnements comptant se règlent sans RIB : en une fois, via PayPal 4× ou Scalapay (hors Portet).',
+          error: isNoelOffer(product)
+            ? 'Les offres de Noël se règlent sans RIB : en une fois ou en 3 fois par CB (hors Portet).'
+            : 'Ces abonnements comptant se règlent sans RIB : en une fois, via PayPal 4× ou Scalapay (hors Portet).',
         });
       }
       const billingPlan = normalizeBillingPlan(rawBilling, product);
       const paymentPlan = normalizePaymentPlan(req.body.payment_plan, product);
+      if (isNoelOffer(product) && String(req.body.payment_plan || '').toLowerCase() === '4x') {
+        return res.status(400).json({
+          ok: false,
+          code: 'noel_4x_forbidden',
+          error: 'Sur les offres de Noël, le paiement en plusieurs fois s’arrête à 3 fois par CB.',
+        });
+      }
       const payMethod = String(req.body.pay_method || '').toLowerCase();
       const { gymForInscriptionOrder } = require('../lib/offer-document-copy');
       const gym =
