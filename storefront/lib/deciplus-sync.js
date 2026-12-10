@@ -26,8 +26,8 @@ const STATIC_DECIPLUS_IDS = {
   'comptant-12-mois': 22,
   'comptant-6-mois': 91,
   'comptant-3-mois': 92,
-  'noel-6-mois': 91,
-  'noel-3-mois': 92,
+  'noel-6-mois': 122,
+  'noel-3-mois': 121,
   'offre-ete': 105,
 };
 

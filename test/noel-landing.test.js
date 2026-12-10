@@ -7,19 +7,14 @@ const { findEnrichedProduct, getEnrichedProducts } = require('../storefront/lib/
 const { isAdultFixedTermComptant, productSupportsInstallmentChoice, productSupportsScalapay } = require('../lib/billing-plan');
 const { robotsTxt, buildSitemapXml } = require('../storefront/lib/seo');
 const { resolveProductConfig } = require('../bot/catalog');
-const { getStoreProducts } = require('../storefront/lib/deciplus-sync');
 
-function botCatalogFromStore() {
-  const catalog = getStoreProducts();
-  return (catalog.products || [])
-    .filter((p) => p.deciplus_id)
-    .map((p) => ({
-      id: p.deciplus_id,
-      title: p.name,
-      type: p.type || 'abo',
-      categoryId: p.type || 'abo',
-      price: Number(p.deciplus_price ?? p.price_cents / 100),
-    }));
+function deciplusStaffCatalog() {
+  return [
+    { id: 92, title: 'COMPTANT 3 MOIS', type: 'abo', categoryId: 'abo', price: 150 },
+    { id: 91, title: 'COMPTANT 6 MOIS', type: 'abo', categoryId: 'abo', price: 250 },
+    { id: 121, title: 'OFFRE NOEL 3 MOIS', type: 'abo', categoryId: 'abo', price: 99 },
+    { id: 122, title: 'OFFRE NOEL 6 MOIS', type: 'abo', categoryId: 'abo', price: 149 },
+  ];
 }
 
 test('offres Noel : 99 et 149 euros, sans casser le comptant live', () => {
@@ -30,8 +25,8 @@ test('offres Noel : 99 et 149 euros, sans casser le comptant live', () => {
   assert.ok(three && six);
   assert.equal(three.price_cents, 9900);
   assert.equal(six.price_cents, 14900);
-  assert.equal(three.deciplus_id, 92);
-  assert.equal(six.deciplus_id, 91);
+  assert.equal(three.deciplus_id, 121);
+  assert.equal(six.deciplus_id, 122);
   assert.equal(live3.price_cents, 15000);
   assert.equal(live6.price_cents, 25000);
   for (const p of [three, six]) {
@@ -55,21 +50,50 @@ test('offres Noel : absentes des onglets abonnements, visibles en landing', () =
   assert.ok(ids.includes('noel-6-mois'));
 });
 
-test('offres Noel : le bot vend COMPTANT 3/6 mois au prix paye', () => {
-  const catalog = botCatalogFromStore();
+test('offres Noel : le bot vend OFFRE NOEL 3/6 mois au prix paye', () => {
+  const catalog = deciplusStaffCatalog();
   const three = findEnrichedProduct('noel-3-mois');
-  const cfg = resolveProductConfig(
+  const six = findEnrichedProduct('noel-6-mois');
+  const cfg3 = resolveProductConfig(
     {
       product_id: 'noel-3-mois',
       product_name: three.name,
       deciplus_id: three.deciplus_id,
+      deciplus_product_name: three.deciplus_product_name,
       payment: { amount: 99, billing_plan: 'comptant', payment_plan: 'once' },
       product_snapshot: three,
     },
     catalog
   );
-  assert.equal(String(cfg.deciplus_product_id), '92');
-  assert.match(String(cfg.deciplus_product_name || cfg.label || ''), /COMPTANT\s*3\s*MOIS/i);
+  const cfg6 = resolveProductConfig(
+    {
+      product_id: 'noel-6-mois',
+      product_name: six.name,
+      deciplus_id: six.deciplus_id,
+      deciplus_product_name: six.deciplus_product_name,
+      payment: { amount: 149, billing_plan: 'comptant', payment_plan: 'once' },
+      product_snapshot: six,
+    },
+    catalog
+  );
+  assert.equal(String(cfg3.deciplus_product_id), '121');
+  assert.match(String(cfg3.deciplus_product_name || cfg3.label || ''), /OFFRE\s*NOEL\s*3\s*MOIS/i);
+  assert.equal(String(cfg6.deciplus_product_id), '122');
+  assert.match(String(cfg6.deciplus_product_name || cfg6.label || ''), /OFFRE\s*NOEL\s*6\s*MOIS/i);
+  const live3 = findEnrichedProduct('comptant-3-mois');
+  const live6 = findEnrichedProduct('comptant-6-mois');
+  assert.equal(live3.deciplus_id, 92);
+  assert.equal(live6.deciplus_id, 91);
+  const cfgLive3 = resolveProductConfig(
+    {
+      product_id: 'comptant-3-mois',
+      product_name: live3.name,
+      deciplus_id: live3.deciplus_id,
+      payment: { amount: 150, billing_plan: 'comptant', payment_plan: 'once' },
+    },
+    catalog
+  );
+  assert.equal(String(cfgLive3.deciplus_product_id), '92');
 });
 
 test('page visuel : CTA vers inscription, pas dans le sitemap', () => {

@@ -115,9 +115,9 @@
       "paiement_comptant": true,
       "supports_installment_choice": true,
       "supports_scalapay": true,
-      "deciplus_id": 92,
-      "deciplus_product_name": "COMPTANT 3 MOIS",
-      "deciplus_product_search": "COMPTANT 3 MOIS",
+      "deciplus_id": 121,
+      "deciplus_product_name": "OFFRE NOEL 3 MOIS",
+      "deciplus_product_search": "OFFRE NOEL 3 MOIS",
       "promo_end": "2026-12-31T23:59:59+01:00"
     },
     "noel-6-mois": {
@@ -147,9 +147,9 @@
       "paiement_comptant": true,
       "supports_installment_choice": true,
       "supports_scalapay": true,
-      "deciplus_id": 91,
-      "deciplus_product_name": "COMPTANT 6 MOIS",
-      "deciplus_product_search": "COMPTANT 6 MOIS",
+      "deciplus_id": 122,
+      "deciplus_product_name": "OFFRE NOEL 6 MOIS",
+      "deciplus_product_search": "OFFRE NOEL 6 MOIS",
       "promo_end": "2026-12-31T23:59:59+01:00"
     },
     "baby-boxe": {

@@ -153,9 +153,9 @@
     "paiement_comptant": true,
     "supports_installment_choice": true,
     "supports_scalapay": true,
-    "deciplus_id": 92,
-    "deciplus_product_name": "COMPTANT 3 MOIS",
-    "deciplus_product_search": "COMPTANT 3 MOIS",
+    "deciplus_id": 121,
+    "deciplus_product_name": "OFFRE NOEL 3 MOIS",
+    "deciplus_product_search": "OFFRE NOEL 3 MOIS",
     "installments_note": "En une fois ou en 3x CB, ou PayPal. Sans RIB."
   },
   {
@@ -174,9 +174,9 @@
     "paiement_comptant": true,
     "supports_installment_choice": true,
     "supports_scalapay": true,
-    "deciplus_id": 91,
-    "deciplus_product_name": "COMPTANT 6 MOIS",
-    "deciplus_product_search": "COMPTANT 6 MOIS",
+    "deciplus_id": 122,
+    "deciplus_product_name": "OFFRE NOEL 6 MOIS",
+    "deciplus_product_search": "OFFRE NOEL 6 MOIS",
     "installments_note": "En une fois ou en 3x CB, ou PayPal. Sans RIB."
   },
   {
