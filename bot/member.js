@@ -1779,11 +1779,10 @@ async function detectMemberGymConfig(page, fallback) {
   const { gymConfigFromZoneId } = require('../lib/deciplus-sites');
   const scopes = [page, ...(page.frames?.() || [])];
   for (const ctx of scopes) {
-    const val = await ctx
-      .locator('form[name="db1_form"] select[name="idz"], select[name="idz"]')
-      .first()
-      .inputValue()
-      .catch(() => '');
+    // Pas d'attente : sur check.php le select n'existe pas, inputValue() attendait 30 s par frame.
+    const sel = ctx.locator('form[name="db1_form"] select[name="idz"], select[name="idz"]').first();
+    if ((await sel.count().catch(() => 0)) === 0) continue;
+    const val = await sel.inputValue({ timeout: 2000 }).catch(() => '');
     const cfg = gymConfigFromZoneId(val);
     if (cfg) return cfg;
   }
