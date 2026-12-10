@@ -2,7 +2,7 @@ const fs = require('fs');
 const path = require('path');
 const { ROOT, ensureDir, randomDelay } = require('../lib/utils');
 const { logInfo, logWarn } = require('../lib/logger');
-const { launchChromiumWithRetry } = require('./playwright-launch');
+const { launchChromiumWithRetry, hardenBrowserContext } = require('./playwright-launch');
 const { isChooseZoneScreen, selectSiteInPicker, clickSellOnSite } = require('./deciplus-zone');
 
 const SESSION_DIR = process.env.BOT_SESSION_DIR || path.join(ROOT, 'data', 'session');
@@ -265,8 +265,37 @@ async function resolveEmailVerificationCode(opts = {}) {
   return { code, source: 'imap' };
 }
 
+function isHeadedBrowser() {
+  return String(process.env.DECIPLUS_HEADLESS || 'false').toLowerCase() === 'false';
+}
+
+async function waitForManualEmailVerification(page, maxWaitMs = 240000) {
+  logInfo('Chrome ouvert — saisissez le code email Deciplus dans la fenetre, puis Valider');
+  const deadline = Date.now() + maxWaitMs;
+  while (Date.now() < deadline) {
+    if (await isLoggedIn(page)) return true;
+    if (await isChooseZoneScreen(page)) return true;
+    if (/choose-zone|nextgen\/home/i.test(page.url())) return true;
+    await page.waitForTimeout(1500);
+  }
+  return Boolean(await isLoggedIn(page) || (await isChooseZoneScreen(page)));
+}
+
 async function handleEmailVerification(page, opts = {}) {
-  const { code, source } = await resolveEmailVerificationCode(opts);
+  let resolved;
+  try {
+    resolved = await resolveEmailVerificationCode(opts);
+  } catch (err) {
+    if (isHeadedBrowser()) {
+      logWarn('Lecture auto du code email impossible — attente saisie dans Chrome', {
+        error: err.message,
+      });
+      const ok = await waitForManualEmailVerification(page);
+      if (ok) return;
+    }
+    throw err;
+  }
+  const { code, source } = resolved;
 
   logInfo('Saisie code vérification Deciplus…', { source });
 
@@ -331,7 +360,7 @@ async function launchBrowser() {
 
   const browser = await launchChromiumWithRetry();
   const contextOptions = {
-    viewport: { width: 1280, height: 720 },
+    viewport: { width: 1100, height: 640 },
     locale: 'fr-FR',
   };
   if (fs.existsSync(STORAGE_FILE)) {
@@ -339,11 +368,14 @@ async function launchBrowser() {
   }
 
   const context = await browser.newContext(contextOptions);
-  const page = await context.newPage();
-  page.on('crash', () => {
-    page.__deciplusCrashed = true;
-    logWarn('Renderer Chromium crashé — la page sera relancée');
+  await hardenBrowserContext(context);
+  context.on('page', (p) => {
+    p.on('crash', () => {
+      p.__deciplusCrashed = true;
+      logWarn('Renderer Chromium crashé — la page sera relancée');
+    });
   });
+  const page = await context.newPage();
   return { browser, context, page, loadedStorageMtimeMs: getStorageMtimeMs() };
 }
 

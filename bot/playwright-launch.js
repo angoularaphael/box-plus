@@ -33,8 +33,11 @@ function getChromiumLaunchOptions() {
         '--disable-extensions',
         '--disable-background-networking',
         '--mute-audio',
-        '--disable-features=IsolateOrigins,site-per-process,TranslateUI,BackForwardCache',
-        '--renderer-process-limit=2',
+        '--disable-features=IsolateOrigins,site-per-process,TranslateUI,BackForwardCache,MediaRouter,VizDisplayCompositor',
+        '--renderer-process-limit=1',
+        '--disable-hang-monitor',
+        '--disable-component-update',
+        '--js-flags=--max-old-space-size=192',
       ]
     : [];
 
@@ -76,6 +79,24 @@ function ensurePlaywrightBrowserInstalled({ force = false } = {}) {
   });
   installPlaywrightBrowser({ botDir, force: true });
   return true;
+}
+
+function shouldAbortDeciplusAsset(request) {
+  const type = request.resourceType();
+  if (type === 'media' || type === 'font' || type === 'image') return true;
+  const url = String(request.url() || '');
+  return /google-analytics|googletagmanager|hotjar|sentry\.io|facebook|doubleclick|xplor-planets|\.mp4(\?|$)|charte\/modern\/videos/i.test(
+    url
+  );
+}
+
+async function hardenBrowserContext(context) {
+  await context.route('**/*', (route) => {
+    if (shouldAbortDeciplusAsset(route.request())) {
+      return route.abort();
+    }
+    return route.continue();
+  });
 }
 
 async function launchChromiumWithRetry(maxAttempts = 3) {
@@ -131,4 +152,6 @@ module.exports = {
   getChromiumLaunchOptions,
   launchChromiumWithRetry,
   isHostedBot,
+  shouldAbortDeciplusAsset,
+  hardenBrowserContext,
 };

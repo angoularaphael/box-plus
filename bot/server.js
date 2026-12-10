@@ -228,6 +228,31 @@ function createBotServer() {
     }
   });
 
+  app.post('/api/git-sync', (req, res) => {
+    if (!isAuthorized(req)) {
+      return res.status(401).json({ ok: false, error: 'unauthorized' });
+    }
+    try {
+      const { execSync } = require('child_process');
+      const cwd = require('path').join(__dirname, '..');
+      const out = execSync('git fetch origin && git reset --hard origin/main', {
+        cwd,
+        encoding: 'utf8',
+        timeout: 60000,
+        shell: true,
+      });
+      const sha = execSync('git rev-parse --short HEAD', { cwd, encoding: 'utf8' }).trim();
+      const restart = req.body?.restart !== false;
+      res.json({ ok: true, sha, out: String(out).slice(0, 500), restart });
+      if (restart) {
+        setTimeout(() => process.exit(0), 400);
+      }
+    } catch (err) {
+      logError('git-sync echoue', { error: err.message });
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
   app.post('/api/queue/requeue-stale', (req, res) => {
     if (!isAuthorized(req)) {
       return res.status(401).json({ ok: false, error: 'unauthorized' });
