@@ -476,7 +476,25 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
 .mbar{position:fixed;left:12px;right:12px;bottom:12px;z-index:90;display:none;gap:10px;padding:10px;border-radius:18px;background:rgba(7,11,20,.88);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);box-shadow:0 20px 50px rgba(0,0,0,.5);transform:translateY(140%);transition:transform .45s var(--ease)}
 .mbar.show{transform:none}
 .mbar a{flex:1;height:52px;font-size:.95rem;padding:0 10px}
-@media (max-width:760px){.mbar{display:flex}}
+
+.sec-cta{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:28px}
+@media (max-width:640px){.sec-cta .btn{width:100%}}
+
+/* Barre d'achat : aussi sur PC */
+.mbar{display:flex;max-width:560px;margin:0 auto;left:50%;right:auto;width:calc(100% - 24px);transform:translate(-50%,140%)}
+.mbar.show{transform:translate(-50%,0)}
+.music{bottom:90px}
+
+/* Relance permanente, textes qui tournent */
+.coach-call{position:fixed;right:22px;bottom:96px;z-index:94;width:min(320px,calc(100vw - 40px));display:none;gap:12px;align-items:flex-start;padding:14px 16px 16px;border-radius:18px;background:rgba(7,11,20,.94);border:1px solid rgba(242,196,107,.45);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#fff;transform:translateX(120%);opacity:0;pointer-events:none;transition:transform .45s var(--ease),opacity .45s}
+.coach-call.show{transform:none;opacity:1;pointer-events:auto}
+.coach-call img{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:0 0 56px;border:2px solid var(--gold-l)}
+.coach-call p{margin:0 0 10px;font-size:.92rem;line-height:1.35;font-weight:600}
+.coach-call .btn{height:44px;padding:0 16px;font-size:.88rem;width:100%}
+@media (min-width:761px){.coach-call{display:flex}}
+@media (max-width:760px){.coach-call{display:none}.mbar{max-width:none;width:calc(100% - 24px)}}
+@media (prefers-reduced-motion:reduce){.coach-call{transition:none}}
+
 
 /* Musique */
 .music{position:fixed;left:18px;bottom:18px;z-index:95;display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 16px 0 12px;border-radius:999px;background:rgba(7,11,20,.88);backdrop-filter:blur(12px);border:1px solid rgba(242,196,107,.45);box-shadow:0 12px 30px rgba(0,0,0,.45);font-weight:700;font-size:.82rem;transition:border-color .2s,transform .2s}
@@ -487,6 +505,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
 .music.on .eq i:nth-child(2){animation-delay:.2s}.music.on .eq i:nth-child(3){animation-delay:.4s}.music.on .eq i:nth-child(4){animation-delay:.1s}
 @keyframes eq{0%,100%{height:4px}50%{height:16px}}
 .music:not(.on) .eq i{background:rgba(255,255,255,.4)}
+.music{bottom:90px}
 @media (max-width:760px){.music{bottom:86px;left:12px;height:42px}}
 
 @media (prefers-reduced-motion:reduce){
@@ -598,7 +617,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <h2 class="h2 reveal" data-d="1">Cette année,<br><em>offre des rounds.</em></h2>
       <p class="lead reveal" data-d="2">Continue à descendre : les cadeaux tombent sous le sapin. Il y en a un pour chaque façon de s'entraîner.</p>
       <p class="xmas-count reveal" data-d="3"><b class="num" id="giftN">0</b> / <span id="giftMax">7</span> cadeaux sous le sapin</p>
-      <a href="#offres" class="btn btn-red reveal" data-d="3" data-magnetic>Choisir le mien</a>
+      <div class="sec-cta reveal" data-d="3">
+        <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+        <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
+      </div>
     </div>
     <div class="xmas-stage"><canvas id="tree" aria-label="Sapin de Noël en 3D avec des cadeaux qui tombent" role="img"></canvas></div>
   </div>
@@ -625,7 +647,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
         <small>K.O. AU 1ER ROUND</small>
         <strong>Badge<br>+ inscription<br>offerts</strong>
         <p>Dans les deux offres, le badge et les frais d'inscription sont déjà compris. Tu n'as rien à ajouter au prix affiché.</p>
-        <a href="#offres" class="btn btn-red" data-magnetic>Choisir mon offre</a>
+        <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois</a>
       </div>
     </div>
   </div>
@@ -638,6 +660,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
     <h2 class="h2 reveal" data-d="1">Ce que tu <em>t'offres</em></h2>
     <p class="lead reveal" data-d="2">Un seul abonnement, tout le planning. Tu peux faire de la boxe anglaise le lundi et de la lutte le jeudi.</p>
     <div class="baubles" id="baubles"></div>
+    <div class="sec-cta reveal">
+      <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+      <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
+    </div>
   </div>
 </section>
 
@@ -649,6 +675,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <h2 class="h2 reveal" data-d="1">5 salles,<br><em>5 portes à ouvrir.</em></h2>
       <p class="lead reveal" data-d="2">Ton abonnement de Noël marche dans toutes les salles, du lundi au samedi de 10h à 21h30. Ouvre les portes du calendrier pour voir ce qui t'attend derrière.</p>
       <div class="advent" id="advent"></div>
+    <div class="sec-cta reveal">
+      <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+      <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
+    </div>
     </div>
   </div>
 </section>
@@ -663,6 +693,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <article class="round reveal" data-d="1"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><small>Round 2</small><h3>Tu paies</h3><p>CB, 3x CB ou PayPal. Les dates s'affichent avant de valider.</p></article>
       <article class="round reveal" data-d="2"><div class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 11V7a5 5 0 0110 0v4"/><rect x="4" y="11" width="16" height="10" rx="2"/><circle cx="12" cy="16" r="1.5" fill="currentColor"/></svg></div><small>Round 3</small><h3>Tu passes le badge</h3><p>Tu récupères ton badge à l'accueil et tu montes sur le tapis. Pas de dossier, pas de prélèvement qui traîne.</p></article>
     </div>
+    <div class="sec-cta reveal">
+      <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+      <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
+    </div>
   </div>
 </section>
 
@@ -673,6 +707,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
     <h2 class="h2 reveal" data-d="1">En une fois<br><em>ou en plusieurs.</em></h2>
     <p class="lead reveal" data-d="2">Même chose que sur la boutique : CB, 3x CB ou PayPal. Tu choisis ta salle dans l'inscription.</p>
     <div class="pay-grid" id="payGrid"></div>
+    <div class="sec-cta reveal">
+      <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+      <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
+    </div>
   </div>
 </section>
 
@@ -691,6 +729,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <details><summary>Je peux l'offrir à quelqu'un&nbsp;?<i></i></summary><p>Bien sûr. Tu fais l'inscription avec le nom de la personne, et elle n'a plus qu'à venir chercher son badge à l'accueil.</p></details>
       <details><summary>Jusqu'à quand je peux en profiter&nbsp;?<i></i></summary><p>Les offres s'arrêtent le 31 décembre 2026 à minuit. Après, on repasse aux tarifs habituels.</p></details>
       <details><summary>Et si je change d'avis&nbsp;?<i></i></summary><p>Tu as 14 jours pour te rétracter après l'achat, comme pour tout achat en ligne. Écris-nous et on s'en occupe.</p></details>
+    </div>
+    <div class="sec-cta reveal">
+      <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois · 149 €</a>
+      <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois · 99 €</a>
     </div>
   </div>
 </section>
@@ -732,6 +774,13 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
 
 <audio id="noelTrack" src="/visuel/audio/noel.mp3" loop preload="auto"></audio>
 <button class="music" id="music" type="button" aria-pressed="false" aria-label="Activer ou couper la musique de Noël"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLbl">Musique</span></button>
+<aside class="coach-call" id="coachCall" aria-live="polite">
+  <img src="/visuel/img/santa_portrait.jpg" alt="">
+  <div>
+    <p id="coachCallTxt">Le 31 décembre, c'est fini.</p>
+    <a href="#offre-6" class="btn btn-red" id="coachCallBtn" data-checkout="noel-6-mois">Je prends les 6 mois</a>
+  </div>
+</aside>
 <div class="mbar" id="mbar">
   <a href="#offres" class="btn btn-red" data-checkout="noel-6-mois">6 mois · 149 €</a>
   <a href="#offres" class="btn btn-ghost" data-checkout="noel-3-mois">3 mois · 99 €</a>
@@ -904,6 +953,50 @@ function count(el){
   RM ? el.textContent = to + suf : requestAnimationFrame(step);
 }
 
+
+/* ---------- Relance permanente (theme Noel, texte au hasard) ---------- */
+(function(){
+  const box = $('#coachCall'), txt = $('#coachCallTxt'), btn = $('#coachCallBtn');
+  if (!box || !txt || !btn) return;
+  const LINES = [
+    {t:'Le 31 décembre, c\'est fini. 6 mois à 149 €.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'99 € les 3 mois. Badge et inscription compris.', a:'Je prends les 3 mois', p:'noel-3-mois'},
+    {t:'Moins de 25 € par mois, pendant 6 mois.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'Tu regardes encore ? Monte sur le tapis.', a:'Je m\'inscris', p:'noel-6-mois'},
+    {t:'Aucun prélèvement après. Tu paies, tu boxes.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'D\'habitude 150 €. Là, 99 € les 3 mois.', a:'Je prends les 3 mois', p:'noel-3-mois'},
+    {t:'D\'habitude 250 €. Là, 149 € les 6 mois.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'Le Père Noël est déjà en garde. Toi ?', a:'Je prends les 3 mois', p:'noel-3-mois'},
+    {t:'Assez long pour voir la différence dans le miroir.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'Tu l\'offres : tu inscris son nom, elle récupère le badge.', a:'Je prends les 6 mois', p:'noel-6-mois'}
+  ];
+  let last = -1;
+  function pick(){
+    let i = Math.floor(Math.random() * LINES.length);
+    if (i === last) i = (i + 1) % LINES.length;
+    last = i;
+    return LINES[i];
+  }
+  function apply(line){
+    txt.textContent = line.t;
+    btn.textContent = line.a;
+    btn.dataset.checkout = line.p;
+    btn.href = checkoutHref(line.p);
+  }
+  function show(){
+    apply(pick());
+    box.classList.add('show');
+  }
+  window.bcNoelShowCoach = show;
+  setTimeout(show, RM ? 0 : 1800);
+  if (RM) return;
+  setInterval(() => {
+    if (!box.classList.contains('show')) return;
+    box.style.opacity = '0';
+    setTimeout(() => { apply(pick()); box.style.opacity = ''; }, 280);
+  }, 7000);
+})();
+
 /* ---------- Scroll : barre mobile ---------- */
 const mbar = $('#mbar');
 function onScroll(){
@@ -1035,7 +1128,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
       }
     }, 320);
   };
-  if (RM){ tear.classList.add('gone'); head.classList.add('opened', 'stamped'); return; }
+  if (RM){ tear.classList.add('gone'); head.classList.add('opened', 'stamped'); if (window.bcNoelShowCoach) window.bcNoelShowCoach(); return; }
   let pieces = [];
   function build(){
     const r = tear.getBoundingClientRect(), w = r.width, h = r.height, cx = w / 2, cy = h / 2;
@@ -1077,6 +1170,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
   function open(){
     if (done) return; done = true;
     if (window.bcNoelStartMusic) window.bcNoelStartMusic();
+    if (window.bcNoelShowCoach) window.bcNoelShowCoach();
     tear.classList.add('torn');
     const r = tear.getBoundingClientRect(), order = [0, 2, 4, 1, 3];
     order.forEach((k, i) => setTimeout(() => {
