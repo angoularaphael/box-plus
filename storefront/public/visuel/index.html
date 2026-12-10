@@ -512,7 +512,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <a href="#">Matériel</a>
       <a href="#">Panier</a>
     </nav>
-    <a href="#offres" class="top-cta">Je m'inscris</a>
+    <a href="#offres" class="top-cta" data-checkout="noel-6-mois">Je m'inscris</a>
   </div>
   <div class="xh-garland" id="garland" aria-hidden="true"></div>
 </header>
@@ -538,15 +538,10 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
         <p class="lead reveal" data-d="2">Badge et frais d'inscription sont compris dans le prix. Tu choisis ta durée, tu choisis comment tu paies, et tu viens t'entraîner.</p>
         <div class="countline reveal" data-d="3"><span class="pulse"></span>Fin des offres dans <b class="num" id="heroCount">--</b></div>
         <div class="oh-ctas reveal" data-d="4">
-          <a href="#offre-6" class="btn btn-red" data-magnetic>Je prends les 6 mois</a>
-          <a href="#offre-3" class="btn btn-ghost" data-magnetic>Je prends les 3 mois</a>
+          <a href="#offre-6" class="btn btn-red" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois</a>
+          <a href="#offre-3" class="btn btn-ghost" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois</a>
         </div>
       </div>
-    </div>
-
-    <div class="gym-pick reveal" style="margin-bottom:28px">
-      <label>Ta salle</label>
-      <div class="chips" id="gymChips"></div>
     </div>
     <div class="cards">
       <article class="card reveal" id="offre-3" data-tilt data-total="9900" data-was="15000">
@@ -563,7 +558,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
             <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg>Aucun prélèvement après les 3 mois</li>
           </ul>
           <div class="plan" data-plan></div>
-          <a href="#paiement" class="btn btn-red cta-card" data-magnetic>Je prends les 3 mois</a>
+          <a href="#paiement" class="btn btn-red cta-card" data-magnetic data-checkout="noel-3-mois">Je prends les 3 mois</a>
           <div class="card-foot" data-logos></div>
         </div>
       </article>
@@ -587,7 +582,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
             <li><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.6 7.1L12 17.3 5.8 21l1.6-7.1L2 9.2l7.1-.6z"/></svg>Assez long pour voir la différence dans le miroir</li>
           </ul>
           <div class="plan" data-plan></div>
-          <a href="#paiement" class="btn btn-red cta-card" data-magnetic>Je prends les 6 mois</a>
+          <a href="#paiement" class="btn btn-red cta-card" data-magnetic data-checkout="noel-6-mois">Je prends les 6 mois</a>
           <div class="card-foot" data-logos></div>
         </div>
       </article>
@@ -617,7 +612,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <h2 class="h2 reveal" data-d="1">Il te cherche.<br><em>Frappe-le.</em></h2>
       <p class="lead reveal" data-d="2">Le cadeau, c'est lui. Il te provoque, tu tapes. Cinq coups et tu vois ce qu'il y a derrière.</p>
       <div class="punch-tip reveal" data-d="3"><kbd>Clic</kbd> ou <kbd>Espace</kbd> pour frapper</div>
-      <a href="#offre-6" class="btn btn-red reveal" data-d="3" data-magnetic style="margin-top:22px">Je prends les 6 mois</a>
+      <a href="#offre-6" class="btn btn-red reveal" data-d="3" data-magnetic style="margin-top:22px" data-checkout="noel-6-mois">Je prends les 6 mois</a>
     </div>
     <div class="gift-stage reveal" data-d="2" id="giftStage">
       <button class="gift" id="gift" aria-label="Frapper le Père Noël">
@@ -675,11 +670,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
   <div class="wrap" style="position:relative">
     <span class="kicker reveal" style="color:var(--gold-l)"><span class="rn">6</span>Le paiement</span>
     <h2 class="h2 reveal" data-d="1">En une fois<br><em>ou en plusieurs.</em></h2>
-    <p class="lead reveal" data-d="2">Même chose que sur la boutique : CB, 3x CB ou PayPal. Tu choisis ta salle, les moyens suivent.</p>
-    <div class="gym-pick reveal" data-d="2" style="margin-top:22px">
-      <label>Ta salle</label>
-      <div class="chips" id="gymChips2"></div>
-    </div>
+    <p class="lead reveal" data-d="2">Même chose que sur la boutique : CB, 3x CB ou PayPal. Tu choisis ta salle dans l'inscription.</p>
     <div class="pay-grid" id="payGrid"></div>
   </div>
 </section>
@@ -714,7 +705,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <div class="flip-u"><b class="num" data-u="m">00</b><span>min</span></div>
       <div class="flip-u"><b class="num" data-u="s">00</b><span>sec</span></div>
     </div>
-    <a href="#offres" class="btn btn-white reveal" data-d="3" data-magnetic style="height:66px;padding:0 40px;font-size:1.2rem">Je prends mon offre</a>
+    <a href="#offres" class="btn btn-white reveal" data-d="3" data-magnetic style="height:66px;padding:0 40px;font-size:1.2rem" data-checkout="noel-6-mois">Je prends mon offre</a>
   </div>
 </section>
 </main>
@@ -738,10 +729,11 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
   </div>
 </footer>
 
+<audio id="noelTrack" src="/visuel/audio/noel.mp3" loop preload="auto"></audio>
 <button class="music" id="music" type="button" aria-pressed="false" aria-label="Activer ou couper la musique de Noël"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="musicLbl">Musique</span></button>
 <div class="mbar" id="mbar">
-  <a href="#offres" class="btn btn-red">6 mois · 149 €</a>
-  <a href="#offres" class="btn btn-ghost">3 mois · 99 €</a>
+  <a href="#offres" class="btn btn-red" data-checkout="noel-6-mois">6 mois · 149 €</a>
+  <a href="#offres" class="btn btn-ghost" data-checkout="noel-3-mois">3 mois · 99 €</a>
 </div>
 
 <script>
@@ -760,24 +752,19 @@ const LOGO = {
   ppnap: '<span class="pay" title="PayPal Noble Art Portésien" style="gap:6px"><svg viewBox="0 0 101 32" style="height:15px"><use href="#ppMini"/></svg></span>'
 };
 
-/* ---------- Salles ---------- */
-const GYMS = [
-  {id:'minimes', n:'Minimes'},{id:'ramonville', n:'Ramonville'},{id:'etats-unis', n:'États-Unis'},
-  {id:'saint-cyprien', n:'Saint-Cyprien'},{id:'portet', n:'Portet'}
-];
-let gym = 'minimes';
-const isPortet = () => gym === 'portet';
 
-function renderChips(){
-  ['gymChips','gymChips2'].forEach(id => {
-    const box = document.getElementById(id); if (!box) return;
-    box.innerHTML = GYMS.map(g => `<button class="chip" type="button" data-gym="${g.id}" aria-pressed="${g.id===gym}">${g.n}</button>`).join('');
+/* ---------- Checkout boutique ---------- */
+const CHECKOUT_BASE = (location.protocol === 'file:' || location.pathname.indexOf('/visuel') === -1)
+  ? 'https://boutique.boxingcenter.fr'
+  : '';
+function checkoutHref(pid){
+  return CHECKOUT_BASE + '/inscription?product=' + encodeURIComponent(pid);
+}
+function bindCheckout(){
+  document.querySelectorAll('[data-checkout]').forEach((a) => {
+    a.href = checkoutHref(a.dataset.checkout);
   });
 }
-document.addEventListener('click', e => {
-  const c = e.target.closest('[data-gym]'); if(!c) return;
-  gym = c.dataset.gym; renderChips(); renderPlans(); renderPayGrid();
-});
 
 /* ---------- Echeancier ---------- */
 const fmtDate = d => d.toLocaleDateString('fr-FR', {day:'numeric', month:'long', year:'numeric'});
@@ -998,113 +985,36 @@ function tick(){
 }
 tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
 
-/* ---------- Musique de Noel (Jingle Bells, domaine public, synthese WebAudio) ---------- */
+
+/* ---------- Musique (piste extraite de la video WhatsApp) ---------- */
 (function(){
   const btn = $('#music'), lbl = $('#musicLbl'), KEY = 'bc_noel_music';
+  const track = $('#noelTrack');
+  if (!btn || !track) return;
   const get = () => { try { return localStorage.getItem(KEY); } catch(e){ return null; } };
   const set = v => { try { localStorage.setItem(KEY, v); } catch(e){} };
-  let ctx, master, timer, playing = false, next = 0, idx = 0;
-  const BPM = 168, B = 60 / BPM;
-  const f = m => 440 * Math.pow(2, (m - 69) / 12);
-  const E=76,F=77,G=79,C=72,D=74,G4=67;
-  const A = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2]];
-  const Z = [[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],[F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[G,1],[G,1],[F,1],[D,1],[C,4]];
-  const MEL = A.concat(Z);
-  const BASS = [48,48,48,48,53,48,55,55, 48,48,48,48,53,48,55,48];
-  const events = []; let t = 0;
-  MEL.forEach(([m,d]) => { events.push({t, m, d, k:'bell'}); t += d; });
-  const LEN = t;
-  for (let bar = 0; bar < LEN / 4; bar++){
-    const r = BASS[bar % BASS.length];
-    events.push({t:bar*4, m:r, d:1.6, k:'bass'}, {t:bar*4+2, m:r+7, d:1.6, k:'bass'});
-  }
-  for (let b = 0; b < LEN; b += .5) events.push({t:b, k:'jingle', acc: b % 1 === 0});
-  events.sort((a,b) => a.t - b.t);
-
-  function bell(time, m, d){
-    [[1,.32],[2.01,.12],[3.98,.05]].forEach(([mul,vol]) => {
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      o.type = 'sine'; o.frequency.value = f(m) * mul;
-      g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(vol, time + .01);
-      g.gain.exponentialRampToValueAtTime(.0008, time + Math.max(.6, d * B * 1.6));
-      o.connect(g).connect(master); o.start(time); o.stop(time + d * B * 1.7 + .1);
-    });
-  }
-  function bass(time, m, d){
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = 'triangle'; o.frequency.value = f(m);
-    g.gain.setValueAtTime(0, time); g.gain.linearRampToValueAtTime(.22, time + .02);
-    g.gain.exponentialRampToValueAtTime(.001, time + d * B);
-    o.connect(g).connect(master); o.start(time); o.stop(time + d * B + .05);
-  }
-  let noise;
-  function jingle(time, acc){
-    if (!noise){ noise = ctx.createBuffer(1, ctx.sampleRate * .2, ctx.sampleRate); const ch = noise.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
-    const s = ctx.createBufferSource(), hp = ctx.createBiquadFilter(), g = ctx.createGain();
-    s.buffer = noise; hp.type = 'highpass'; hp.frequency.value = 7000;
-    g.gain.setValueAtTime(acc ? .09 : .05, time); g.gain.exponentialRampToValueAtTime(.001, time + .12);
-    s.connect(hp).connect(g).connect(master); s.start(time); s.stop(time + .15);
-  }
-  let loopStart = 0;
-  function schedule(){
-    while (true){
-      const ev = events[idx], at = loopStart + ev.t * B;
-      if (at > ctx.currentTime + .25) break;
-      if (ev.k === 'bell') bell(at, ev.m, ev.d); else if (ev.k === 'bass') bass(at, ev.m, ev.d); else jingle(at, ev.acc);
-      idx++;
-      if (idx >= events.length){ idx = 0; loopStart += LEN * B + B * 2; }
-    }
-  }
-  function arm(){
-    if (!ctx || ctx.state !== 'running') return;
-    if (timer){ clearInterval(timer); timer = null; }
-    master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setValueAtTime(0, ctx.currentTime);
-    master.gain.linearRampToValueAtTime(.35, ctx.currentTime + .5);
-    idx = 0;
-    loopStart = ctx.currentTime + .08;
-    playing = true;
-    timer = setInterval(schedule, 40);
-    schedule();
-    ui();
-  }
+  let playing = false;
+  function ui(){ playing = !track.paused; btn.classList.toggle('on', playing); btn.setAttribute('aria-pressed', playing); lbl.textContent = playing ? 'Couper la musique' : 'Musique'; }
   function start(){
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (!master){ master = ctx.createGain(); master.connect(ctx.destination); }
-    const p = ctx.resume();
-    if (p && typeof p.then === 'function') p.then(arm).catch(() => {});
-    else arm();
+    if (get() === 'off') return;
+    track.loop = true;
+    track.volume = 0.7;
+    const p = track.play();
+    if (p && typeof p.catch === 'function') p.catch(() => {});
+    ui();
   }
   function stop(){
-    playing = false;
-    if (timer){ clearInterval(timer); timer = null; }
-    if (ctx && master){
-      master.gain.cancelScheduledValues(ctx.currentTime);
-      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-      master.gain.linearRampToValueAtTime(0, ctx.currentTime + .3);
-      setTimeout(() => { if (!playing && ctx) ctx.suspend(); }, 350);
-    }
+    track.pause();
     ui();
   }
-  function ui(){ btn.classList.toggle('on', playing); btn.setAttribute('aria-pressed', playing); lbl.textContent = playing ? 'Couper la musique' : 'Musique'; }
+  window.bcNoelStartMusic = start;
   btn.addEventListener('click', e => {
     e.stopPropagation();
-    if (playing && ctx && ctx.state === 'running'){ stop(); set('off'); }
+    if (!track.paused){ stop(); set('off'); }
     else { set('on'); start(); }
   });
-  const first = e => {
-    if (e.target.closest && e.target.closest('#music')) return;
-    if (get() === 'off') return;
-    start();
-    remove();
-  };
-  const remove = () => ['pointerdown','touchstart','keydown'].forEach(t => removeEventListener(t, first, true));
-  ['pointerdown','touchstart','keydown'].forEach(t => addEventListener(t, first, true));
-  document.addEventListener('visibilitychange', () => {
-    if (!ctx) return;
-    if (document.hidden) ctx.suspend();
-    else if (playing && get() !== 'off') start();
-  });
+  track.addEventListener('play', ui);
+  track.addEventListener('pause', ui);
 })();
 
 /* ---------- Papier cadeau qui se dechire en 5 morceaux ---------- */
@@ -1165,6 +1075,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
   }
   function open(){
     if (done) return; done = true;
+    if (window.bcNoelStartMusic) window.bcNoelStartMusic();
     tear.classList.add('torn');
     const r = tear.getBoundingClientRect(), order = [0, 2, 4, 1, 3];
     order.forEach((k, i) => setTimeout(() => {
@@ -1181,7 +1092,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
     setTimeout(() => tear.classList.add('gone'), end + 1000);
   }
   tear.addEventListener('click', open);
-  setTimeout(open, 1500);
+  
 })();
 
 /* ---------- Sapin 3D et cadeaux qui tombent au scroll ---------- */
@@ -1312,7 +1223,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
       <div class="door-in">${I[g[5]]}<h3>${g[1]}</h3><span class="sig">${g[2]}</span><span class="adr">${g[3]}</span><span class="pay-n">${g[4]}</span></div>
       <button type="button" class="door" aria-label="Ouvrir la porte ${g[0]} : ${g[1]}"><span class="door-face ${g[6]}"><span class="door-num">${g[0]}</span><span class="door-lbl">${g[1]}</span></span><span class="door-knob"></span></button>
     </div>`).join('') + `<div class="door-w final reveal" data-d="2">
-      <div class="door-in">${I.badge}<h3>Ton badge</h3><span class="sig" style="color:#fff">Il ouvre les 5 portes.</span><a href="#offres" class="btn btn-white" style="height:48px;margin-top:10px;font-size:.95rem">Je le prends</a></div>
+      <div class="door-in">${I.badge}<h3>Ton badge</h3><span class="sig" style="color:#fff">Il ouvre les 5 portes.</span><a href="#offres" class="btn btn-white" style="height:48px;margin-top:10px;font-size:.95rem" data-checkout="noel-6-mois">Je le prends</a></div>
       <button type="button" class="door" aria-label="Ouvrir la porte 24"><span class="door-face v3"><span class="door-num">24</span><span class="door-lbl" style="color:#fff">La dernière</span></span><span class="door-knob"></span></button>
     </div>`;
   box.insertAdjacentHTML('afterend', '<p class="advent-hint">Survole ou touche une porte pour l\'ouvrir.</p>');
@@ -1320,7 +1231,7 @@ tick(); setInterval(() => { if (!document.hidden) tick(); }, 1000);
   $$('.door-w', box).forEach(el => io.observe(el));
 })();
 
-renderChips(); renderPlans(); renderPayGrid();
+renderPlans(); renderPayGrid(); bindCheckout();
 })();
 </script>
 </body>
