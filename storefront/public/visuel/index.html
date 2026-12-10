@@ -984,17 +984,38 @@ if (FINE && !RM){
     'Tu tapes dans le vide.',
     'OK... ça commence.'
   ];
+  /* Le Pere Noel en relief (santa3d.js) : il esquive, mes revers comptent comme des coups. Il se
+     charge a l'approche de la section ; sans lui (pas de WebGL, mouvement reduit), l'image a plat
+     encaisse comme avant. */
+  const NAMES = {jab:'JAB !', direct:'DIRECT !', crochet:'CROCHET !', uppercut:'UPPERCUT !'};
+  const DODGES = ['Raté.', 'Trop lent.', 'Dans le vent.', 'Je t\'ai vu venir.'];
+  let santa = null, dodged = 0;
+  function pow(txt, x, y, miss){
+    const p = document.createElement('span'); p.className = miss ? 'pow pow--miss' : 'pow'; p.textContent = txt;
+    p.style.left = (x - 60) + 'px'; p.style.top = (y - 30) + 'px'; stage.appendChild(p); setTimeout(() => p.remove(), 800);
+  }
   function punch(e){
     if (life <= 0) return;
     life--; hp.style.transform = `scaleX(${life/5})`;
-    gift.classList.remove('hit'); void gift.offsetWidth; gift.classList.add('hit');
+    if (!santa){ gift.classList.remove('hit'); void gift.offsetWidth; gift.classList.add('hit'); }
     if (talk) talk.textContent = life ? TAUNTS[4 - life] : 'Aïe. Tu as gagné.';
     const r = stage.getBoundingClientRect();
     const x = e && e.clientX ? e.clientX - r.left : r.width/2, y = e && e.clientY ? e.clientY - r.top : r.height/2;
-    const p = document.createElement('span'); p.className = 'pow'; p.textContent = WORDS[4 - life];
-    p.style.left = (x - 60) + 'px'; p.style.top = (y - 30) + 'px'; stage.appendChild(p); setTimeout(() => p.remove(), 800);
+    pow(life ? (e && NAMES[e.blow] || WORDS[4 - life]) : WORDS[4], x, y);
     if (navigator.vibrate) navigator.vibrate(life ? 18 : [30,40,60]);
-    if (!life) setTimeout(() => { stage.classList.add('open'); burst(); }, 250);
+    if (!life){
+      const open = () => { stage.classList.add('open'); burst(); };
+      if (santa) santa.ko(open); else setTimeout(open, 250);
+    }
+  }
+  function miss(h){
+    pow('ESQUIVE !', h.x, h.y - 10, true);
+    if (talk) talk.textContent = DODGES[dodged++ % DODGES.length];
+    if (navigator.vibrate) navigator.vibrate(8);
+  }
+  function attack(e){
+    if (!santa) return punch(e);
+    santa.attack(e && e.clientX ? {x: e.clientX, y: e.clientY} : null);
   }
   function burst(){
     const cols = ['#E8001C','#F2C46B','#fff','#C8902F','#cfe2f6'];
@@ -1006,12 +1027,37 @@ if (FINE && !RM){
       stage.appendChild(c); setTimeout(() => c.remove(), 1400);
     }
   }
-  gift.addEventListener('click', punch);
+  gift.addEventListener('click', attack);
   addEventListener('keydown', e => {
     if (e.code !== 'Space') return;
     const r = stage.getBoundingClientRect(); if (r.top > innerHeight || r.bottom < 0) return;
-    e.preventDefault(); punch();
+    e.preventDefault(); attack();
   });
+  if (!RM && 'IntersectionObserver' in window){
+    const near = new IntersectionObserver(([en]) => {
+      if (!en.isIntersecting) return;
+      near.disconnect();
+      const s = document.createElement('script'); s.src = '/visuel/santa3d.js?v=1'; s.async = true;
+      s.onload = () => {
+        if (!window.BCSanta3D) return;
+        window.BCSanta3D.mount(stage, gift, {
+          life: () => life,
+          hit: h => { const r = stage.getBoundingClientRect(); punch({clientX: r.left + h.x, clientY: r.top + h.y, blow: h.type}); },
+          miss,
+          lost: () => { santa = null; }
+        }).then(api => {
+          if (!api) return;
+          if (life <= 0){ api.destroy(); return; }
+          santa = api;
+          const tip = $('.punch-tip', stage.closest('section'));
+          if (tip) tip.innerHTML = FINE ? '<kbd>Clic</kbd> <kbd>Espace</kbd> ou un revers de souris pour frapper' : '<kbd>Tape</kbd> ou balaie l\'écran pour frapper';
+          if (/[?&]santadebug/.test(location.search)) window.__bcSanta = api;
+        });
+      };
+      document.head.appendChild(s);
+    }, {rootMargin: '900px 0px'});
+    near.observe(stage);
+  }
 })();
 
 /* ---------- Compte a rebours ---------- */
