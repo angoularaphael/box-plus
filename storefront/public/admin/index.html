@@ -67,6 +67,32 @@
           <p class="form-msg" id="placesMsg"></p>
         </div>
 
+
+        <div class="admin-section" id="noelOffersCatalog">
+          <div class="admin-section-head">
+            <div>
+              <h2 class="admin-section-title">Offres de Noël 2026</h2>
+              <p class="admin-section-desc">Combien de personnes ont choisi l'offre (tunnel lancé) et combien ont payé. La salle se choisit dans l'inscription, comme les autres formules.</p>
+            </div>
+            <span class="admin-section-badge" id="noelOffersBadge">—</span>
+          </div>
+          <div style="overflow-x:auto">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Offre</th>
+                  <th style="text-align:right">Ont choisi</th>
+                  <th style="text-align:right">Ont payé</th>
+                  <th style="text-align:right">CA</th>
+                </tr>
+              </thead>
+              <tbody id="noelOffersCatalogBody">
+                <tr><td colspan="4" style="text-align:center;color:var(--bc-muted)">Chargement…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
         <div class="admin-section">
           <div class="admin-section-head">
             <div>
@@ -369,6 +395,33 @@
                     <th style="text-align:right" id="gymTotalMat">—</th>
                     <th style="text-align:right" id="gymTotalMatRev">—</th>
                     <th style="text-align:right" id="gymTotalRev">—</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
+
+          <div id="noelOffersWrap" hidden style="margin-top:24px">
+            <h3 class="admin-catalog-block-title">Offres de Noël 2026</h3>
+            <p class="admin-section-desc">Personnes qui ont choisi l'offre (inscription lancée) et personnes qui ont payé, sur la période.</p>
+            <div style="overflow-x:auto;margin-top:12px">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Offre</th>
+                    <th style="text-align:right">Ont choisi</th>
+                    <th style="text-align:right">Ont payé</th>
+                    <th style="text-align:right">CA</th>
+                  </tr>
+                </thead>
+                <tbody id="noelOffersBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <th>Total Noël</th>
+                    <th style="text-align:right" id="noelTotalChosen">—</th>
+                    <th style="text-align:right" id="noelTotalPaid">—</th>
+                    <th style="text-align:right" id="noelTotalRev">—</th>
                   </tr>
                 </tfoot>
               </table>

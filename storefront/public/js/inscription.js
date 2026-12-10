@@ -109,7 +109,9 @@
     gymDraft: (() => {
       const productHint = String(params.get('product') || '').toLowerCase();
       if (productHint === 'licence-loisirs-trophy' || productHint.includes('licence-loisirs')) return 'portet';
-      const g = String(params.get('gym') || '').trim().toLowerCase();
+      const rawGym = String(params.get('gym') || '').trim().toLowerCase();
+      const aliases = { 'saint-cyprien': 'st-cyprien', 'st cyprien': 'st-cyprien' };
+      const g = aliases[rawGym] || rawGym;
       const allowed = new Set(['minimes', 'ramonville', 'etats-unis', 'st-cyprien', 'portet']);
       return allowed.has(g) ? g : null;
     })(),

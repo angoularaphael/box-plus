@@ -67,6 +67,63 @@ function membershipProductId(order = {}) {
   return order.product_id || order.product_snapshot?.id || membershipProductName(order);
 }
 
+function noelOfferKey(order = {}) {
+  const id = String(
+    order.product_id || order.product_snapshot?.id || order.product_snapshot?.legacy_id || ''
+  ).toLowerCase();
+  if (id === 'noel-3-mois' || id === 'noel-6-mois') return id;
+  const name = foldProductText(membershipProductName(order));
+  if (/\bnoel\s*3\s*mois\b/.test(name)) return 'noel-3-mois';
+  if (/\bnoel\s*6\s*mois\b/.test(name)) return 'noel-6-mois';
+  return null;
+}
+
+function emptyNoelOfferRow(id, name) {
+  return { id, name, chosen: 0, paid: 0, revenue: 0 };
+}
+
+function monthKeyInFilter(iso, fromMonth, toMonth) {
+  const key = parisDayKey(iso);
+  if (!key) return false;
+  const month = key.slice(0, 7);
+  if (fromMonth && month < fromMonth) return false;
+  if (toMonth && month > toMonth) return false;
+  return true;
+}
+
+function buildNoelOfferStats({ allOrders = [], paidOrders = [], fromMonth = '', toMonth = '' } = {}) {
+  const rows = {
+    'noel-3-mois': emptyNoelOfferRow('noel-3-mois', 'Noël 3 mois'),
+    'noel-6-mois': emptyNoelOfferRow('noel-6-mois', 'Noël 6 mois'),
+  };
+  const seen = new Set();
+  for (const o of [...allOrders, ...paidOrders]) {
+    if (o?.action) continue;
+    const key = noelOfferKey(o);
+    if (!key) continue;
+    const when = o.created_at || membershipPaidAt(o);
+    if (!monthKeyInFilter(when, fromMonth, toMonth)) continue;
+    const oid = String(o.order_id || `${key}-${when}`);
+    if (seen.has(oid)) continue;
+    seen.add(oid);
+    rows[key].chosen += 1;
+  }
+  for (const o of paidOrders) {
+    const key = noelOfferKey(o);
+    if (!key || !isMembershipSale(o)) continue;
+    if (!monthKeyInFilter(membershipPaidAt(o), fromMonth, toMonth)) continue;
+    rows[key].paid += 1;
+    rows[key].revenue += membershipRevenueCents(o);
+  }
+  const offers = Object.values(rows);
+  return {
+    offers,
+    chosen: offers.reduce((n, r) => n + r.chosen, 0),
+    paid: offers.reduce((n, r) => n + r.paid, 0),
+    revenue: offers.reduce((n, r) => n + r.revenue, 0),
+  };
+}
+
 function membershipRevenueCents(order = {}) {
   return Number(order.product_snapshot?.price_cents || order.payment?.amount_cents || 0) || 0;
 }
@@ -909,6 +966,8 @@ module.exports = {
   aventureSaleRecorded,
   isMembershipSale,
   gymSlugFromOrder,
+  noelOfferKey,
+  buildNoelOfferStats,
   buildAdminSalesExtras,
   buildMonthlySalesRows,
   buildMaterielStockRows,

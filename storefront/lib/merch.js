@@ -212,6 +212,7 @@ function enrichProduct(catalogProduct, merchEntry = {}) {
     duration_label: merchEntry.duration_label || staticP.duration_label || null,
     badge: merchEntry.badge || catalogProduct.badge || staticP.badge || null,
     featured: merchEntry.featured || false,
+    landing_only: merchEntry.landing_only === true,
     sort_order: merchEntry.sort_order ?? 99,
     active: merchEntry.active !== false,
     marketing_price_label: merchEntry.marketing_price_label || null,
@@ -356,6 +357,7 @@ function getEnrichedProducts(options = {}) {
     if (isBannedStorefrontProduct(p)) continue;
     const entry = merch.products?.[p.id] || (p.legacy_id ? merch.products?.[p.legacy_id] : null) || {};
     if (activeOnly && entry.active === false) continue;
+    if (activeOnly && entry.landing_only && tab !== 'landing') continue;
     if (activeOnly && entry.subsection === 'promo' && !isPromoActive(entry)) continue;
     const enriched = enrichProduct(p, entry);
     if (tab && enriched.tab !== tab) continue;
@@ -368,6 +370,7 @@ function getEnrichedProducts(options = {}) {
 
   for (const [id, entry] of Object.entries(merch.products || {})) {
     if (seen.has(id) || entry.active === false) continue;
+    if (activeOnly && entry.landing_only && tab !== 'landing') continue;
     if (isBannedStorefrontProduct({ id, display_name: entry.display_name })) continue;
     if (!entry.manual && !id.startsWith('coaching') && id !== 'seance-essai') continue;
     const manual = buildManualProduct(id, merch, entry);

@@ -355,7 +355,7 @@
       loadMateriel();
       loadMaterielSales();
     }
-    if (name === 'stats') initStats();
+    if (name === 'stats' || name === 'offers') initStats();
     if (name === 'whatsapp') loadWhatsApp(true);
     if (location.hash !== `#${name}`) {
       history.replaceState(null, '', `/admin/#${name}`);
@@ -2383,6 +2383,36 @@
         dailyWrap.hidden = false;
       }
 
+
+  function fillNoelOffers(data) {
+    const noel = data && data.noel_offers ? data.noel_offers : { offers: [], chosen: 0, paid: 0, revenue: 0 };
+    const offers = noel.offers || [];
+    const rows = offers.length
+      ? offers.map((p) => `
+            <tr>
+              <td>${escapeHtml(p.name)}</td>
+              <td style="text-align:right;font-weight:600">${p.chosen || 0}</td>
+              <td style="text-align:right;font-weight:600">${p.paid || 0}</td>
+              <td style="text-align:right">${fmtEur(p.revenue || 0)}</td>
+            </tr>`).join('')
+      : '<tr><td colspan="4" style="text-align:center;color:var(--bc-muted)">Personne n’a encore choisi l’offre</td></tr>';
+    const cat = document.getElementById('noelOffersCatalogBody');
+    const body = document.getElementById('noelOffersBody');
+    if (cat) cat.innerHTML = rows;
+    if (body) body.innerHTML = rows;
+    const badge = document.getElementById('noelOffersBadge');
+    if (badge) badge.textContent = `${noel.paid || 0} payée(s) · ${noel.chosen || 0} choisi(s)`;
+    const totC = document.getElementById('noelTotalChosen');
+    const totP = document.getElementById('noelTotalPaid');
+    const totR = document.getElementById('noelTotalRev');
+    if (totC) totC.textContent = String(noel.chosen || 0);
+    if (totP) totP.textContent = String(noel.paid || 0);
+    if (totR) totR.textContent = fmtEur(noel.revenue || 0);
+    const wrap = document.getElementById('noelOffersWrap');
+    if (wrap) wrap.hidden = false;
+  }
+
+      fillNoelOffers(data);
       const topWrap = document.getElementById('topSoldWrap');
       const topBody = document.getElementById('topSoldBody');
       if (topBody) {

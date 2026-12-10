@@ -6,6 +6,8 @@ const fs = require('fs');
 const path = require('path');
 const {
   buildAdminSalesExtras,
+  buildNoelOfferStats,
+  noelOfferKey,
   buildMonthlySalesRows,
   buildMaterielStockRows,
   listInscriptionMaterielSales,
@@ -78,6 +80,34 @@ test('ventes du jour + plus vendu + aventure sans vente Deciplus', () => {
   assert.ok(extras.best_day);
   assert.equal(extras.best_day.total, 3);
   assert.equal(extras.best_day.day, today);
+});
+
+test('offres Noel : on compte les choix et les paiements separement', () => {
+  assert.equal(noelOfferKey({ product_id: 'noel-3-mois' }), 'noel-3-mois');
+  assert.equal(noelOfferKey({ product_snapshot: { display_name: 'NOEL 6 MOIS' } }), 'noel-6-mois');
+  const month = parisDayKey(new Date().toISOString()).slice(0, 7);
+  const stats = buildNoelOfferStats({
+    allOrders: [
+      { order_id: 'N-1', product_id: 'noel-3-mois', created_at: `${month}-10T10:00:00.000Z`, payment: { status: 'pending' } },
+      { order_id: 'N-2', product_id: 'noel-6-mois', created_at: `${month}-10T11:00:00.000Z`, payment: { status: 'paid', paid_at: `${month}-10T11:05:00.000Z` } },
+    ],
+    paidOrders: [
+      {
+        order_id: 'N-2',
+        product_id: 'noel-6-mois',
+        created_at: `${month}-10T11:00:00.000Z`,
+        payment: { status: 'paid', paid_at: `${month}-10T11:05:00.000Z` },
+        product_snapshot: { display_name: 'Noël 6 mois', price_cents: 14900 },
+      },
+    ],
+    fromMonth: month,
+    toMonth: month,
+  });
+  assert.equal(stats.chosen, 2);
+  assert.equal(stats.paid, 1);
+  assert.equal(stats.offers.find((o) => o.id === 'noel-3-mois').chosen, 1);
+  assert.equal(stats.offers.find((o) => o.id === 'noel-6-mois').paid, 1);
+  assert.equal(stats.revenue, 14900);
 });
 
 test('aventure migré à la main n’est pas une vente Deciplus manquante', () => {

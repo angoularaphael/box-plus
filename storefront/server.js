@@ -1845,6 +1845,7 @@ function createApp() {
       const {
         parisDayKey,
         buildAdminSalesExtras,
+        buildNoelOfferStats,
         buildMonthlySalesRows,
         buildMaterielStockRows,
         listInscriptionMaterielSales,
@@ -1928,6 +1929,12 @@ function createApp() {
         toMonth,
         lookupDay: day || '',
       });
+      const noel_offers = buildNoelOfferStats({
+        allOrders: funnelOrders,
+        paidOrders: inscriptionPaid,
+        fromMonth,
+        toMonth,
+      });
 
       let catalogProducts = [];
       try {
@@ -1974,6 +1981,7 @@ function createApp() {
         stock_rows,
         inscription_materiel,
         fight_furious: fightFurious,
+        noel_offers,
       });
     } catch (err) {
       logError('Admin stats', { error: err.message });
