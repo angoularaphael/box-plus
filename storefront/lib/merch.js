@@ -280,7 +280,10 @@ function enrichProduct(catalogProduct, merchEntry = {}) {
   enriched.supports_installment_choice = productSupportsInstallmentChoice(enriched);
   if (enriched.supports_installment_choice) {
     enriched.requires_iban = false;
-    enriched.installments_note = 'En une fois ou en 4× sans frais';
+    // Les offres en 3x CB (Noël…) gardent leur propre note : pas de « 4× » qui n'existe pas pour elles.
+    if (!/\b3\s*(?:[x×]|fois)/i.test(String(enriched.installments_note || ''))) {
+      enriched.installments_note = 'En une fois ou en 4× sans frais';
+    }
   } else if (
     enriched.installments_note &&
     /Deciplus|Stripe|PayPlug|prélèvement IBAN|suite par prélèvement IBAN|ensuite|prélèvement automatique/i.test(

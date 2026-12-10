@@ -140,3 +140,11 @@ test('offres Noel : 3x CB seulement, pas de 4x', () => {
   assert.deepEqual(splitInstallmentCents(9900, 3), [3300, 3300, 3300]);
   assert.equal(splitInstallmentCents(14900, 3).reduce((a, b) => a + b, 0), 14900);
 });
+
+test('Noël : la note de paiement de l étape 1 annonce le 3x, jamais le 4×', () => {
+  for (const id of ['noel-3-mois', 'noel-6-mois']) {
+    const note = String(findEnrichedProduct(id).installments_note || '');
+    assert.match(note, /3 fois/, id);
+    assert.doesNotMatch(note, /4\s*[x×]/, id);
+  }
+});
