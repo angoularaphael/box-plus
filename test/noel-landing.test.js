@@ -86,6 +86,7 @@ test('page visuel : CTA vers inscription, pas dans le sitemap', () => {
   assert.match(html, /id="noelTrack"/);
   assert.match(html, /bcNoelStartMusic/);
   assert.match(html, /id="coachCall"/);
+  assert.match(html, /id="coachCallClose"/);
   assert.match(html, /bcNoelShowCoach/);
   assert.match(html, /class="sec-cta/);
   const xml = buildSitemapXml(path.join(__dirname, '..', 'storefront', 'public'));
