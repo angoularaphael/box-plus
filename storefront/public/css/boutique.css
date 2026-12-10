@@ -681,6 +681,24 @@ input:focus, select:focus, textarea:focus {
   color: var(--bc-navy);
   line-height: 1.4;
 }
+.fourx-schedule__cols {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 16px;
+}
+.fourx-schedule__col .fourx-schedule__title {
+  margin-bottom: 8px;
+}
+@media (min-width: 640px) {
+  .fourx-schedule__cols {
+    grid-template-columns: 1fr 1fr;
+    gap: 20px 24px;
+    align-items: start;
+  }
+}
+.fourx-schedule__cols > .fourx-schedule__note {
+  grid-column: 1 / -1;
+}
 .fourx-schedule__note {
   margin: 12px 0 0;
   font-size: 12px;

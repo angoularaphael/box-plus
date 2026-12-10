@@ -157,10 +157,16 @@
     }
     return `
       <div class="fourx-schedule fourx-schedule--card">
-        <p class="fourx-schedule__title">Paiement en 3 fois par CB</p>
-        <ul>${installmentItemsHtml(totalCents, 3)}</ul>
-        <p class="fourx-schedule__title">Paiement en 4 fois par CB</p>
-        <ul>${installmentItemsHtml(totalCents, 4)}</ul>
+        <div class="fourx-schedule__cols">
+          <div class="fourx-schedule__col">
+            <p class="fourx-schedule__title">Paiement en 3 fois par CB</p>
+            <ul>${installmentItemsHtml(totalCents, 3)}</ul>
+          </div>
+          <div class="fourx-schedule__col">
+            <p class="fourx-schedule__title">Paiement en 4 fois par CB</p>
+            <ul>${installmentItemsHtml(totalCents, 4)}</ul>
+          </div>
+        </div>
         <p class="fourx-schedule__note">${totalNote}</p>
       </div>`;
   }

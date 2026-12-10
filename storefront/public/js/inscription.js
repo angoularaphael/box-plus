@@ -733,12 +733,12 @@
             const amt = parts ? ` : ${euroFromCents(parts[i])}&nbsp;€` : '';
             return `<li><strong>${when}</strong> — ${rank} échéance${amt}</li>`;
           }).join('');
-          return `<p class="fourx-schedule__title">${title}</p><ul>${lis}</ul>`;
+          return `<div class="fourx-schedule__col"><p class="fourx-schedule__title">${title}</p><ul>${lis}</ul></div>`;
         })
         .join('');
       return `
       <div class="fourx-schedule__inner">
-        ${blocks}
+        <div class="${counts.length > 1 ? 'fourx-schedule__cols' : ''}">${blocks}</div>
         <p class="fourx-schedule__note">Montant total : ${totalLabel || 'celui de l’offre'}. Dates indicatives, tous les 30 jours.</p>
       </div>`;
     }
