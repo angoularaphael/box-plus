@@ -716,22 +716,29 @@
       </div>`;
     }
     if (mode === 'scalapay' || mode === 'paypal') {
-      const n = mode === 'paypal' ? 4 : Number(opts.count) > 0 ? Number(opts.count) : 3;
       const totalCents = Number(opts.totalCents);
-      const parts = Number.isFinite(totalCents) && totalCents > 0 ? splitInstallmentCents(totalCents, n) : null;
-      const title = mode === 'paypal' ? 'PayPal 4× — prochaines échéances' : `Paiement en ${n} fois par CB`;
-      const lis = Array.from({ length: n }, (_, i) => {
-        const d = new Date(today);
-        d.setDate(d.getDate() + i * 30);
-        const when = i === 0 ? 'Aujourd’hui' : formatFrDate(d);
-        const rank = i === 0 ? '1re' : `${i + 1}e`;
-        const amt = parts ? ` : ${euroFromCents(parts[i])}&nbsp;€` : '';
-        return `<li><strong>${when}</strong> — ${rank} échéance${amt}</li>`;
-      }).join('');
+      const counts =
+        mode === 'paypal' ? [4] : opts.noel === true ? [3] : [3, 4];
+      const blocks = counts
+        .map((n) => {
+          const parts =
+            Number.isFinite(totalCents) && totalCents > 0 ? splitInstallmentCents(totalCents, n) : null;
+          const title =
+            mode === 'paypal' ? 'PayPal 4× — prochaines échéances' : `Paiement en ${n} fois par CB`;
+          const lis = Array.from({ length: n }, (_, i) => {
+            const d = new Date(today);
+            d.setDate(d.getDate() + i * 30);
+            const when = i === 0 ? 'Aujourd’hui' : formatFrDate(d);
+            const rank = i === 0 ? '1re' : `${i + 1}e`;
+            const amt = parts ? ` : ${euroFromCents(parts[i])}&nbsp;€` : '';
+            return `<li><strong>${when}</strong> — ${rank} échéance${amt}</li>`;
+          }).join('');
+          return `<p class="fourx-schedule__title">${title}</p><ul>${lis}</ul>`;
+        })
+        .join('');
       return `
       <div class="fourx-schedule__inner">
-        <p class="fourx-schedule__title">${title}</p>
-        <ul>${lis}</ul>
+        ${blocks}
         <p class="fourx-schedule__note">Montant total : ${totalLabel || 'celui de l’offre'}. Dates indicatives, tous les 30 jours.</p>
       </div>`;
     }
@@ -898,9 +905,9 @@
         return `Montant total : <strong>${amount}</strong> — une fois, ou <strong>CB en 3 fois</strong>`;
       }
       if (isAdultFixedTermComptant(product)) {
-        return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3 fois</strong>, ou <strong>PayPal 4× sans frais</strong> si éligible`;
+        return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3× ou 4×</strong>, ou <strong>PayPal 4× sans frais</strong> si éligible`;
       }
-      return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3 fois</strong>, ou <strong>4× CB puis RIB</strong>`;
+      return `Montant total : <strong>${amount}</strong> — une fois, <strong>CB en 3× ou 4×</strong>, ou <strong>4× CB puis RIB</strong>`;
     }
     if (isComptantLikeProduct(product)) {
       return `Paiement de : <strong>${amount}</strong>`;
@@ -1489,7 +1496,7 @@
               <input type="radio" name="payment_plan" value="scalapay" ${defaultPlan === 'scalapay' ? 'checked' : ''} />
               <span class="billing-choice-text">
                 <strong>CB en plusieurs fois</strong>
-                <small>3 échéances CB</small>
+                <small>${isNoelOffer(p) ? '3 échéances CB' : '3× ou 4× — dates ci-dessous'}</small>
               </span>
             </label>`
                 : ''
@@ -1735,7 +1742,7 @@
           schedule.style.display = isScalapay || isPaypalFour || isRibFour ? '' : 'none';
           if (isScalapay) {
             schedule.innerHTML = buildFourXScheduleHtml(quartNow(), 'scalapay', dueLabelNow(), {
-              count: 3,
+              noel: isNoelOffer(p),
               totalCents: dueCentsNow(),
             });
           } else if (isRibFour) {

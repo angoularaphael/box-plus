@@ -51,7 +51,7 @@
     if (hasInstallmentChoice(product)) {
       if (isNoelOffer(product)) return 'En une fois, ou en 3 fois par CB';
       const quart = ((Number(product.price_cents || 0) / 100) / 4).toFixed(2).replace('.', ',');
-      return `En une fois, CB en 3 fois, ou 4× PayPal ${quart} €`;
+      return `En une fois, CB en 3× ou 4×, ou PayPal 4× ${quart} €`;
     }
     if (/comptant/i.test(product.name || '') || product.subsection === 'comptant') {
       return 'Paiement unique — pas de prélèvement';
@@ -96,15 +96,15 @@
     }
     if (product.description) return product.description;
     if (/baby\s*boxe/i.test(n)) {
-      return 'Éveil sportif et boxe ludique pour les tout-petits, encadrés par des coachs spécialisés, sur toute la saison. 1×, ou 3 fois par CB, ou via PayPal si éligible.';
+      return 'Éveil sportif et boxe ludique pour les tout-petits, encadrés par des coachs spécialisés, sur toute la saison. 1×, ou 3× / 4× par CB, ou via PayPal si éligible.';
     }
     if (/educative|éducative/i.test(n)) {
-      return 'Boxe éducative pour enfants et ados : technique, respect et confiance en soi, tout au long de la saison. 1×, ou 3 fois par CB, ou via PayPal si éligible.';
+      return 'Boxe éducative pour enfants et ados : technique, respect et confiance en soi, tout au long de la saison. 1×, ou 3× / 4× par CB, ou via PayPal si éligible.';
     }
     if (hasInstallmentChoice(product) || /comptant/i.test(n) || product.subsection === 'comptant') {
       const dur = formatDuration(product);
       if (hasInstallmentChoice(product)) {
-        return `Réglez en une fois, ou en 3 fois par CB (${dur}).`;
+        return `Réglez en une fois, ou en 3× / 4× par CB (${dur}).`;
       }
       return `Réglez une seule fois et entraînez-vous pendant ${dur} : accès illimité aux salles et à toutes les disciplines, sans aucun prélèvement mensuel.`;
     }
@@ -128,14 +128,10 @@
     return d.toLocaleDateString('fr-FR', { day: '2-digit', month: 'long', year: 'numeric' });
   }
 
-  function fourXSchedulePreview(product) {
-    if (!hasInstallmentChoice(product) || !product.requires_payment) return '';
-    const totalCents = Number(product.price_cents || 0);
-    if (!(totalCents > 0)) return '';
-    const n = 3;
+  function installmentItemsHtml(totalCents, n) {
     const parts = splitInstallmentCents(totalCents, n);
     const today = new Date();
-    const items = parts
+    return parts
       .map((cents, i) => {
         const d = new Date(today);
         d.setDate(d.getDate() + i * 30);
@@ -144,11 +140,28 @@
         return `<li><strong>${when}</strong> — ${rank} échéance : ${euroFromCents(cents)}&nbsp;€</li>`;
       })
       .join('');
+  }
+
+  function fourXSchedulePreview(product) {
+    if (!hasInstallmentChoice(product) || !product.requires_payment) return '';
+    const totalCents = Number(product.price_cents || 0);
+    if (!(totalCents > 0)) return '';
+    const totalNote = `Montant total ${euroFromCents(totalCents)}&nbsp;€. Dates indicatives, tous les 30 jours.`;
+    if (isNoelOffer(product)) {
+      return `
+      <div class="fourx-schedule fourx-schedule--card">
+        <p class="fourx-schedule__title">Paiement en 3 fois par CB</p>
+        <ul>${installmentItemsHtml(totalCents, 3)}</ul>
+        <p class="fourx-schedule__note">${totalNote}</p>
+      </div>`;
+    }
     return `
       <div class="fourx-schedule fourx-schedule--card">
         <p class="fourx-schedule__title">Paiement en 3 fois par CB</p>
-        <ul>${items}</ul>
-        <p class="fourx-schedule__note">Montant total ${euroFromCents(totalCents)}&nbsp;€. Dates indicatives, tous les 30 jours.</p>
+        <ul>${installmentItemsHtml(totalCents, 3)}</ul>
+        <p class="fourx-schedule__title">Paiement en 4 fois par CB</p>
+        <ul>${installmentItemsHtml(totalCents, 4)}</ul>
+        <p class="fourx-schedule__note">${totalNote}</p>
       </div>`;
   }
 

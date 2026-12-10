@@ -13,7 +13,7 @@ const SCALAPAY_UNAVAILABLE_MESSAGE =
   'Le paiement CB en plusieurs fois n’est pas disponible pour le moment. Vous pouvez régler par carte en une fois.';
 
 const SCALAPAY_FEES_HINT =
-  'Paiement en 3 fois par CB : aujourd’hui, puis deux échéances à 30 jours d’intervalle.';
+  'Noël : 3 échéances CB. Autres offres : 3× ou 4×, dates affichées avant paiement.';
 
 const SCALAPAY_REFUSAL_HELP =
   'Si Scalapay refuse votre carte, écrivez à boxingcenter31@gmail.com en expliquant votre situation : nous allons vous proposer une solution de paiement alternative.';

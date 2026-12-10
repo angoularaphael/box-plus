@@ -2782,7 +2782,7 @@
     if (mode === 'comptant_scalapay') {
       hint.hidden = false;
       hint.textContent =
-        '1×, PayPal 4× sans frais, ou CB Scalapay en 3 fois. Montant entre 5 € et 2 000 €. À Portet : PayPal 4× seulement.';
+        '1×, PayPal 4× sans frais, ou CB Scalapay (3× ou 4× ; Noël en 3× seulement). Montant entre 5 € et 2 000 €. À Portet : PayPal 4× seulement.';
     } else if (mode === 'comptant_4x') {
       hint.hidden = false;
       hint.textContent =

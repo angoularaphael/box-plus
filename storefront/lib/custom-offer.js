@@ -187,14 +187,14 @@ function customOfferSupportsScalapay(cents) {
 function installmentCopyForPrice(cents, priceLabel, quartLabel, forceScalapay) {
   const scalapay = forceScalapay === true || customOfferSupportsScalapay(cents);
   const note = scalapay
-    ? 'En une fois, PayPal 4× sans frais ou CB en 3 fois'
+    ? 'En une fois, PayPal 4× sans frais ou CB en 3× / 4×'
     : 'En une fois ou PayPal 4× sans frais';
-  const duration = scalapay ? '1×, PayPal 4× ou CB 3×' : '1× ou PayPal 4×';
+  const duration = scalapay ? '1×, PayPal 4× ou CB 3× / 4×' : '1× ou PayPal 4×';
   const description = scalapay
-    ? `Offre négociée avec Boxing Center. Paiement ${priceLabel} en une fois, PayPal 4× sans frais, ou CB en 3 fois, puis dossier d’inscription.`
+    ? `Offre négociée avec Boxing Center. Paiement ${priceLabel} en une fois, PayPal 4× sans frais, ou CB en 3× / 4×, puis dossier d’inscription.`
     : `Offre négociée avec Boxing Center. Paiement ${priceLabel} en une fois ou PayPal 4× sans frais (${quartLabel} par échéance si éligible), puis dossier d’inscription.`;
   const benefit = scalapay
-    ? `${priceLabel} en 1×, PayPal 4× sans frais, ou CB en 3 fois`
+    ? `${priceLabel} en 1×, PayPal 4× sans frais, ou CB en 3× / 4×`
     : `${priceLabel} en 1× ou PayPal 4× sans frais`;
   return { note, duration, description, benefit, badge: '1× ou fractionné' };
 }

@@ -136,6 +136,7 @@ test('offres Noel : 3x CB seulement, pas de 4x', () => {
     assert.equal(normalizePaymentPlan('scalapay', p), 'scalapay');
   }
   assert.equal(normalizePaymentPlan('4x', { id: 'comptant-12-mois' }), '4x');
+  assert.equal(scalapayMaxInstallments({ id: 'comptant-12-mois' }), 4);
   assert.deepEqual(splitInstallmentCents(9900, 3), [3300, 3300, 3300]);
   assert.equal(splitInstallmentCents(14900, 3).reduce((a, b) => a + b, 0), 14900);
 });
