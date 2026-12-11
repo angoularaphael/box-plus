@@ -42,20 +42,22 @@ test('offres Noel : 99 et 149 euros, sans casser le comptant live', () => {
     assert.equal(productSupportsInstallmentChoice(p), true);
     assert.equal(productSupportsScalapay(p), true);
     assert.equal(p.requires_iban, false);
-    assert.equal(p.landing_only, true);
+    assert.equal(p.landing_only, false);
   }
 });
 
-test('offres Noel : absentes des onglets abonnements, visibles en landing', () => {
-  for (const subsection of ['promo', 'comptant', 'prelevement', 'enfants']) {
+test('offres Noel : visibles dans le catalogue admin et l onglet promo', () => {
+  const promo = getEnrichedProducts({ tab: 'abonnements', subsection: 'promo' }).map((p) => p.id);
+  assert.ok(promo.includes('noel-3-mois'));
+  assert.ok(promo.includes('noel-6-mois'));
+  const allAdmin = getEnrichedProducts({ activeOnly: false }).map((p) => p.id);
+  assert.ok(allAdmin.includes('noel-3-mois'));
+  assert.ok(allAdmin.includes('noel-6-mois'));
+  for (const subsection of ['comptant', 'prelevement', 'enfants']) {
     const ids = getEnrichedProducts({ tab: 'abonnements', subsection }).map((p) => p.id);
     assert.ok(!ids.includes('noel-3-mois'), subsection);
     assert.ok(!ids.includes('noel-6-mois'), subsection);
   }
-  const landing = getEnrichedProducts({ tab: 'landing' });
-  const ids = landing.map((p) => p.id);
-  assert.ok(ids.includes('noel-3-mois'));
-  assert.ok(ids.includes('noel-6-mois'));
 });
 
 test('offres Noel : le bot vend OFFRE NOEL 3/6 mois au prix paye', () => {
@@ -127,6 +129,9 @@ test('page offre-noel : CTA vers inscription, indexable dans le sitemap', () => 
   assert.match(html, /href="\/coachings"/);
   assert.match(html, /href="\/materiel"/);
   assert.match(html, /href="\/panier"/);
+  assert.match(html, /href="\/abonnements" class="top-cta"/);
+  assert.doesNotMatch(html, /class="top-cta"[^>]*data-checkout/);
+  assert.doesNotMatch(html, /data-checkout="noel-6-mois"[^>]*class="top-cta"/);
   assert.match(html, /rel="canonical" href="https:\/\/boutique\.boxingcenter\.fr\/offre-noel"/);
   assert.match(html, /name="robots" content="index, follow/);
   assert.doesNotMatch(html, /noindex/);

@@ -89,7 +89,7 @@
       "badge": "Paiement comptant"
     },
     "noel-3-mois": {
-      "tab": "landing",
+      "tab": "abonnements",
       "subsection": "promo",
       "display_name": "Noël 3 mois",
       "benefits": [
@@ -102,7 +102,7 @@
       "duration_label": "3 mois",
       "sort_order": 1,
       "active": true,
-      "landing_only": true,
+      "landing_only": false,
       "manual": true,
       "featured": false,
       "badge": "Noël 2026",
@@ -121,7 +121,7 @@
       "promo_end": "2026-12-31T23:59:59+01:00"
     },
     "noel-6-mois": {
-      "tab": "landing",
+      "tab": "abonnements",
       "subsection": "promo",
       "display_name": "Noël 6 mois",
       "benefits": [
@@ -134,7 +134,7 @@
       "duration_label": "6 mois",
       "sort_order": 2,
       "active": true,
-      "landing_only": true,
+      "landing_only": false,
       "manual": true,
       "featured": false,
       "badge": "Noël 2026",

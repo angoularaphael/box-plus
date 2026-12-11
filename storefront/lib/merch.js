@@ -339,9 +339,16 @@ function mergeManualBundledProducts(merch) {
       products[id] = entry;
       continue;
     }
-    if (!products[id].image && entry.image) {
-      products[id] = { ...products[id], image: entry.image };
+    const next = { ...products[id] };
+    if (!next.image && entry.image) next.image = entry.image;
+    if (/^noel-(3|6)-mois$/.test(id)) {
+      next.tab = entry.tab;
+      next.subsection = entry.subsection;
+      next.landing_only = entry.landing_only === true;
+      next.active = entry.active !== false;
+      next.manual = true;
     }
+    products[id] = next;
   }
   return { ...merch, products };
 }
