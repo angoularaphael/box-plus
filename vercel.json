@@ -53,6 +53,21 @@
       "permanent": true
     },
     {
+      "source": "/visuel",
+      "destination": "/offre-noel",
+      "permanent": true
+    },
+    {
+      "source": "/visuel/",
+      "destination": "/offre-noel",
+      "permanent": true
+    },
+    {
+      "source": "/visuel/index.html",
+      "destination": "/offre-noel",
+      "permanent": true
+    },
+    {
       "source": "/aventure",
       "destination": "https://aventure.boxingcenter.fr/",
       "permanent": true

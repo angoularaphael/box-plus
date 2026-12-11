@@ -3,25 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="robots" content="noindex, nofollow, noarchive">
-<meta name="googlebot" content="noindex, nofollow, noarchive">
-<title>Offres de Noël 2026 | Boxing Center Toulouse</title>
+<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+<title>Offre Noël Boxing Center Toulouse | 3 mois 99 €, 6 mois 149 €</title>
+<link rel="canonical" href="https://boutique.boxingcenter.fr/offre-noel">
 <link rel="preload" as="image" href="/visuel/img/santa_hero.webp" fetchpriority="high">
-<meta name="description" content="Noël au Boxing Center : 3 mois à 99 € au lieu de 150 €, 6 mois à 149 € au lieu de 250 €. Badge et frais d'inscription inclus. Paiement CB, 3x CB ou PayPal.">
+<meta name="description" content="Offre Noël Boxing Center Toulouse : 3 mois à 99 € au lieu de 150, 6 mois à 149 €. Badge et inscription inclus, 5 salles, paiement CB ou 3x.">
 <link rel="icon" href="/assets/favicon.ico" sizes="48x48">
 <link rel="shortcut icon" href="/assets/favicon.ico">
-<link rel="icon" href="/assets/favicon.png" type="image/png">
+<link rel="icon" href="/assets/favicon.png" type="image/png" sizes="48x48">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Boxing Center Toulouse">
 <meta property="og:locale" content="fr_FR">
-<meta property="og:url" content="https://boutique.boxingcenter.fr/visuel">
-<meta property="og:title" content="Offres de Noël 2026 | Boxing Center Toulouse">
-<meta property="og:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. CB, 3x CB ou PayPal.">
+<meta property="og:url" content="https://boutique.boxingcenter.fr/offre-noel">
+<meta property="og:title" content="Offre Noël Boxing Center Toulouse | 3 mois 99 €, 6 mois 149 €">
+<meta property="og:description" content="Offre Noël Boxing Center Toulouse : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus, 5 salles.">
 <meta property="og:image" content="https://boutique.boxingcenter.fr/visuel/img/santa_punch.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Offres de Noël 2026 | Boxing Center Toulouse">
-<meta name="twitter:description" content="Noël au Boxing Center : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus. CB, 3x CB ou PayPal.">
+<meta name="twitter:title" content="Offre Noël Boxing Center Toulouse | 3 mois 99 €, 6 mois 149 €">
+<meta name="twitter:description" content="Offre Noël Boxing Center Toulouse : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus, 5 salles.">
 <meta name="twitter:image" content="https://boutique.boxingcenter.fr/visuel/img/santa_punch.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -742,7 +743,8 @@ const LOGO = {
 
 
 /* ---------- Checkout boutique ---------- */
-const CHECKOUT_BASE = (location.protocol === 'file:' || location.pathname.indexOf('/visuel') === -1)
+const onNoelLanding = /\/(visuel|offre-noel)/i.test(location.pathname);
+const CHECKOUT_BASE = (location.protocol === 'file:' || !onNoelLanding)
   ? 'https://boutique.boxingcenter.fr'
   : '';
 function checkoutHref(pid){

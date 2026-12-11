@@ -24,9 +24,11 @@ assert.ok(xml.includes(`${SITE_URL}/boxe-femme-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/boxe-enfant-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/cross-training-toulouse`));
 assert.ok(xml.includes(`${SITE_URL}/llms.txt`));
-assert.ok(!xml.includes('/visuel'));
+assert.ok(xml.includes(`${SITE_URL}/offre-noel`));
+assert.ok(!xml.includes(`${SITE_URL}/visuel</loc>`));
 assert.ok(!/box-plus\.vercel\.app/i.test(xml));
-assert.match(robotsTxt(), /Disallow: \/visuel/);
+assert.doesNotMatch(robotsTxt(), /Disallow: \/visuel/);
+assert.match(robotsTxt(), /Allow: \/visuel\//);
 
 const blade = findProduct('gants-boxe-blade-noir-blanc');
 assert.ok(blade);

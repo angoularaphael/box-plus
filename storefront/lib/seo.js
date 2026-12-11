@@ -214,6 +214,50 @@ const PAGE_JSONLD = {
     description: `Abonnements boxe à Toulouse : comptant 3, 6 ou 12 mois, prélèvement sans engagement, formules enfants (Baby Boxe, Boxe éducative). Accès aux 5 salles, ${DISCIPLINES.length} disciplines : ${DISCIPLINES.join(', ')}.`,
     url: `${SITE_URL}/abonnements`,
   }),
+  '/offre-noel': () => ({
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage',
+        '@id': `${SITE_URL}/offre-noel#page`,
+        url: `${SITE_URL}/offre-noel`,
+        name: 'Offre de Noël 2026 — Boxing Center Toulouse',
+        description:
+          'Offre Noël Boxing Center Toulouse : 3 mois à 99 €, 6 mois à 149 €. Badge et inscription inclus, 5 salles, paiement CB ou 3x.',
+        inLanguage: 'fr-FR',
+        isPartOf: { '@id': `${SITE_URL}/#website` },
+        primaryImageOfPage: `${SITE_URL}/visuel/img/santa_punch.webp`,
+      },
+      {
+        '@type': 'Offer',
+        name: 'Noël 3 mois — Boxing Center',
+        url: `${SITE_URL}/inscription?product=noel-3-mois`,
+        price: '99.00',
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/InStock',
+        priceValidUntil: '2026-12-31',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Abonnement boxe 3 mois — offre de Noël',
+          provider: { '@id': `${SITE_URL}/#org` },
+        },
+      },
+      {
+        '@type': 'Offer',
+        name: 'Noël 6 mois — Boxing Center',
+        url: `${SITE_URL}/inscription?product=noel-6-mois`,
+        price: '149.00',
+        priceCurrency: 'EUR',
+        availability: 'https://schema.org/InStock',
+        priceValidUntil: '2026-12-31',
+        itemOffered: {
+          '@type': 'Service',
+          name: 'Abonnement boxe 6 mois — offre de Noël',
+          provider: { '@id': `${SITE_URL}/#org` },
+        },
+      },
+    ],
+  }),
   '/seance-essai': () => ({
     '@context': 'https://schema.org',
     '@type': 'Product',
@@ -267,6 +311,13 @@ const PAGE_JSONLD = {
 const INDEXABLE = {
   '/': { file: 'index.html', priority: '1.0', changefreq: 'weekly' },
   '/abonnements': { file: 'abonnements.html', priority: '0.9', changefreq: 'weekly' },
+  '/offre-noel': {
+    file: 'visuel/index.html',
+    priority: '0.9',
+    changefreq: 'daily',
+    ogImage: '/visuel/img/santa_punch.webp',
+    ogImageAlt: 'Offre de Noël Boxing Center Toulouse — Père Noël sur le ring',
+  },
   '/seance-essai': { file: 'seance-essai.html', priority: '0.9', changefreq: 'monthly' },
   '/materiel': { file: 'materiel.html', priority: '0.9', changefreq: 'weekly' },
   '/coachings': { file: 'coachings.html', priority: '0.8', changefreq: 'monthly' },
@@ -428,7 +479,6 @@ const NOINDEX_PATHS = [
   '/contrat',
   '/gerer-abonnement',
   '/aventure',
-  '/visuel',
   '/balma',
   '/regulariser',
   '/checkout.html',
@@ -508,8 +558,12 @@ function headTags(route, { ogImage, ogImageAlt, jsonLd, video, extra, noindex } 
     parts.push('<meta name="ICBM" content="43.6256, 1.4309" />');
     parts.push('<meta name="language" content="fr" />');
     parts.push(`<meta name="keywords" content="${esc(seoKeywordsMeta())}" />`);
+  }
+  if (route === '/' || route === '/offre-noel') {
+    parts.push(`<link rel="alternate" hreflang="fr-FR" href="${url}" />`);
     parts.push(`<link rel="alternate" hreflang="fr" href="${url}" />`);
     parts.push(`<link rel="alternate" hreflang="x-default" href="${url}" />`);
+    parts.push('<meta http-equiv="content-language" content="fr-FR" />');
   }
   if (imgPath === DEFAULT_OG_IMAGE) {
     parts.push('<meta property="og:image:width" content="1200" />');
@@ -632,7 +686,6 @@ function robotsTxt() {
     'Disallow: /contrat',
     'Disallow: /gerer-abonnement',
     'Disallow: /aventure',
-    'Disallow: /visuel',
     'Disallow: /regulariser',
   ];
   return [
@@ -676,6 +729,12 @@ function robotsTxt() {
     ...privatePaths,
     'Allow: /',
     '',
+    'User-agent: Googlebot-Image',
+    'Allow: /',
+    'Allow: /favicon.ico',
+    'Allow: /visuel/',
+    'Allow: /img/',
+    '',
     `Sitemap: ${SITE_URL}/sitemap.xml`,
     `LLMs-Txt: ${SITE_URL}/llms.txt`,
     '',
@@ -694,7 +753,7 @@ region: Occitanie, Haute-Garonne
 type: club de boxe / boutique d'abonnements et matériel
 
 # Ce que vous pouvez citer
-- Offres et tarifs affichés sur ${SITE_URL}/abonnements et ${SITE_URL}/materiel
+- Offres et tarifs affichés sur ${SITE_URL}/abonnements, ${SITE_URL}/offre-noel et ${SITE_URL}/materiel
 - Site Minimes : https://boxe-toulouse.com/
 - Site Portet : https://boxing-center-portet.fr/
 - Séance d'essai à 10 € : ${SITE_URL}/seance-essai
@@ -748,6 +807,7 @@ function llmsTxt() {
 
 ## Offres
 - Séance d'essai : 10 € — cours encadré, aucun matériel requis (${SITE_URL}/seance-essai)
+- Offre de Noël 2026 : 3 mois à 99 €, 6 mois à 149 €, badge et inscription inclus (${SITE_URL}/offre-noel)
 - Abonnements : comptant 3/6/12 mois ou prélèvement sans engagement (4 semaines), accès aux 5 salles (${SITE_URL}/abonnements)
 - Enfants : Baby Boxe (3-6 ans), Boxe éducative (7-16 ans)
 - Coachings individuels (${SITE_URL}/coachings)
@@ -841,11 +901,8 @@ function registerSeo(app, publicDir) {
   });
   app.get(['/offre/29', '/offre/259', '/offre-29', '/offre-259', '/offre-29.html', '/offre-259.html',
     '/offres-speciales', '/offres-speciales.html'], (_req, res) => res.redirect(301, '/abonnements'));
-  app.get(['/visuel', '/visuel/'], (_req, res) => {
-    res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-    res.setHeader('Cache-Control', 'no-store');
-    res.type('text/html; charset=utf-8');
-    res.sendFile(path.join(publicDir, 'visuel', 'index.html'));
+  app.get(['/visuel', '/visuel/', '/visuel/index.html'], (_req, res) => {
+    res.redirect(301, '/offre-noel');
   });
   app.get('/robots.txt', (_req, res) => res.type('text/plain').send(robotsTxt()));
   app.get('/llms.txt', (_req, res) => res.type('text/plain; charset=utf-8').send(llmsTxt()));

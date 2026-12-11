@@ -7426,8 +7426,7 @@ function createApp() {
             res.setHeader('Cache-Control', 'no-store');
           }
           if (norm.includes('/visuel/')) {
-            res.setHeader('X-Robots-Tag', 'noindex, nofollow, noarchive');
-            res.setHeader('Cache-Control', 'no-store');
+            res.setHeader('Cache-Control', 'public, max-age=300');
           }
         } else if (/\.(mp4|webm|jpg|jpeg|png|webp|woff2)$/i.test(filePath)) {
           res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

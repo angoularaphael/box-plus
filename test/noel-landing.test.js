@@ -104,7 +104,7 @@ test('offres Noel : le bot vend OFFRE NOEL 3/6 mois au prix paye', () => {
   assert.equal(String(cfgLive3.deciplus_product_id), '92');
 });
 
-test('page visuel : CTA vers inscription, pas dans le sitemap', () => {
+test('page offre-noel : CTA vers inscription, indexable dans le sitemap', () => {
   const html = fs.readFileSync(
     path.join(__dirname, '..', 'storefront', 'public', 'visuel', 'index.html'),
     'utf8'
@@ -121,9 +121,12 @@ test('page visuel : CTA vers inscription, pas dans le sitemap', () => {
   assert.match(html, /id="coachCallClose"/);
   assert.match(html, /bcNoelShowCoach/);
   assert.match(html, /class="sec-cta/);
+  assert.match(html, /rel="canonical" href="https:\/\/boutique\.boxingcenter\.fr\/offre-noel"/);
+  assert.match(html, /name="robots" content="index, follow/);
+  assert.doesNotMatch(html, /noindex/);
   const xml = buildSitemapXml(path.join(__dirname, '..', 'storefront', 'public'));
-  assert.ok(!xml.includes('/visuel'));
-  assert.match(robotsTxt(), /Disallow: \/visuel/);
+  assert.ok(xml.includes('https://boutique.boxingcenter.fr/offre-noel'));
+  assert.doesNotMatch(robotsTxt(), /Disallow: \/visuel/);
 });
 
 test('offres Noel : 3x CB seulement, pas de 4x', () => {
