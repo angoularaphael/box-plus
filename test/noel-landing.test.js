@@ -121,6 +121,12 @@ test('page offre-noel : CTA vers inscription, indexable dans le sitemap', () => 
   assert.match(html, /id="coachCallClose"/);
   assert.match(html, /bcNoelShowCoach/);
   assert.match(html, /class="sec-cta/);
+  assert.match(html, /href="\/abonnements"/);
+  assert.match(html, /href="\/gerer-abonnement"/);
+  assert.match(html, /href="\/seance-essai"/);
+  assert.match(html, /href="\/coachings"/);
+  assert.match(html, /href="\/materiel"/);
+  assert.match(html, /href="\/panier"/);
   assert.match(html, /rel="canonical" href="https:\/\/boutique\.boxingcenter\.fr\/offre-noel"/);
   assert.match(html, /name="robots" content="index, follow/);
   assert.doesNotMatch(html, /noindex/);

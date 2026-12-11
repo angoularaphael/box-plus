@@ -4,7 +4,7 @@
 (function () {
   const NAV_ITEMS = [
     { href: '/', label: 'Accueil', match: (p) => p === '/' || p.endsWith('index.html') },
-    { href: '/offre-noel', label: 'Offre Noël', match: (p) => p.includes('offre-noel') || p.includes('/visuel') },
+    { href: '/offre-noel', label: 'Offres de Noël', match: (p) => p.includes('offre-noel') || p.includes('/visuel') },
     { href: '/abonnements', label: 'Abonnements', match: (p) => p.includes('abonnements') },
     {
       href: '/gerer-abonnement',
@@ -174,6 +174,7 @@
           </div>
           <div class="footer-links">
             <h4>Boutique</h4>
+            <a href="${L('/offre-noel')}">Offres de Noël</a>
             <a href="${L('/abonnements')}">Abonnements</a>
             <a href="${L('/seance-essai')}">Séance d'essai</a>
             <a href="${L('/coachings')}">Coachings</a>
