@@ -167,7 +167,8 @@ test('accueil et cadeaux Noel poussent vers /offre-noel', () => {
   const page = fs.readFileSync(path.join(__dirname, '..', 'storefront', 'public', 'js', 'noel-page.js'), 'utf8');
   assert.match(page, /\/offre-noel/);
   assert.match(page, /99 euros les 3 mois/);
-  assert.match(page, /xmp-deal/);
+  assert.match(page, /xmp-tag/);
+  assert.doesNotMatch(page, /xmp-deal/);
 });
 
 test('Noël : la note de paiement de l étape 1 annonce le 3x, jamais le 4×', () => {

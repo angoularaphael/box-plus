@@ -248,7 +248,6 @@
     layer.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(layer);
     readFloor();
-    buildDeal();
 
     if (!reduce && !frozen) buildSnow();
     buildBoxes();
@@ -265,6 +264,7 @@
         later(() => {
           if (!alive || run !== runs) return;
           sleighLoop();
+          tagLoop();
         });
       });
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -297,13 +297,12 @@
     Z.welcomed = false;
     const l = layer;
     const g = garland;
-    const d = doc.querySelector('.xmp-deal');
     layer = null;
     garland = null;
     if (Z.anim) Z.anim.cancel();
     Z.anim = null;
     Z.busy = false;
-    const remove = () => { if (l) l.remove(); if (g) g.remove(); if (d) d.remove(); };
+    const remove = () => { if (l) l.remove(); if (g) g.remove(); };
     if (animated && !reduce) {
       [l, g].forEach((n) => n && n.classList.add('is-leaving'));
       setTimeout(remove, 520);
@@ -975,14 +974,49 @@
     };
   }
 
-  function buildDeal() {
-    if (onOfferPage() || doc.querySelector('.xmp-deal')) return;
-    const bar = el('a', 'xmp-deal');
-    bar.href = offerHref();
-    bar.textContent = 'Offre de Noel : 3 mois 99 euros · 6 mois 149 euros. Jusqu au 31 decembre.';
-    const header = doc.getElementById('site-header');
-    if (header && header.parentNode) header.after(bar);
-    else doc.body.insertBefore(bar, doc.body.firstChild);
+  /* Etiquette cadeau : elle traverse l'ecran, pas le menu. Clic = page Offres de Noel. */
+  async function tagLoop() {
+    if (onOfferPage() || reduce) return;
+    const t = el('a', 'xmp-tag');
+    t.href = offerHref();
+    t.setAttribute('aria-label', 'Offres de Noel : 3 mois 99 euros, 6 mois 149 euros');
+    t.innerHTML =
+      '<span class="xmp-tag__string" aria-hidden="true"></span>' +
+      '<span class="xmp-tag__card"><span class="xmp-tag__k">Offre de Noel</span>' +
+      '<span class="xmp-tag__p">3 mois 99 € · 6 mois 149 €</span></span>';
+    t.addEventListener('click', () => track('noel_tag_offer', { page: location.pathname }));
+    t.hidden = true;
+    layer.appendChild(t);
+    await wait(partyPage() ? 2800 : rand(3500, 7000));
+    while (alive) {
+      while (alive && (scrolling || typing)) await wait(400);
+      if (!alive) return;
+      if (!doc.hidden) await flyTag(t);
+      await wait(rand(12000, 20000));
+    }
+  }
+
+  function flyTag(t) {
+    return new Promise((resolve) => {
+      const W = innerWidth;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const y = innerHeight * rand(0.38, 0.58);
+      const x0 = dir > 0 ? -240 : W + 48;
+      const x1 = dir > 0 ? W + 48 : -240;
+      t.hidden = false;
+      const anim = t.animate(
+        [
+          { transform: `translate(${x0.toFixed(1)}px,${y.toFixed(1)}px) rotate(${dir * -14}deg)` },
+          { transform: `translate(${((x0 + x1) / 2).toFixed(1)}px,${(y - 28).toFixed(1)}px) rotate(${dir * 10}deg)` },
+          { transform: `translate(${x1.toFixed(1)}px,${y.toFixed(1)}px) rotate(${dir * -8}deg)` },
+        ],
+        { duration: mouse ? 8800 : 11000, easing: 'linear' }
+      );
+      anim.onfinish = () => {
+        t.hidden = true;
+        resolve();
+      };
+    });
   }
 
   function confetti(x, y) {

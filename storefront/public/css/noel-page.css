@@ -332,20 +332,57 @@ html.xmp-touch .is-running .xmp-body { animation-duration: 0.28s; }
 .xmp-gift > svg,
 .xmp-gift__lid,
 .xmp-gift__lid > svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
-.xmp-deal {
-  display: block;
-  background: #E8001C;
-  color: #fff;
-  text-align: center;
+.xmp-tag {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 168px;
+  pointer-events: auto;
   text-decoration: none;
-  font: 700 13px/1.35 'Montserrat', sans-serif;
-  padding: 10px 16px;
-  min-height: 44px;
+  color: inherit;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.35));
 }
-.xmp-deal:hover,
-.xmp-deal:focus-visible {
-  color: #fff;
-  background: #c40018;
+.xmp-tag__string {
+  width: 2px;
+  height: 36px;
+  background: linear-gradient(#C98A24, #FFE2A0);
+}
+.xmp-tag__card {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px 12px;
+  background: #F4EEDC;
+  color: #1a1420;
+  border: 2px solid #C98A24;
+  border-radius: 4px 14px 8px 14px;
+  text-align: center;
+  animation: xmp-tag-sway 1.3s ease-in-out infinite alternate;
+  transform-origin: 50% -36px;
+}
+.xmp-tag__k {
+  display: block;
+  color: #E8001C;
+  font: 700 10px/1.2 'Montserrat', sans-serif;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+.xmp-tag__p {
+  display: block;
+  font: 800 13px/1.25 'Montserrat', sans-serif;
+}
+.xmp-tag:hover .xmp-tag__card,
+.xmp-tag:focus-visible .xmp-tag__card {
+  background: #fff8e8;
+}
+@keyframes xmp-tag-sway {
+  from { transform: rotate(-7deg); }
+  to { transform: rotate(7deg); }
 }
 .xmp-confetto {
   position: absolute;
@@ -376,7 +413,8 @@ html.xmp-touch .is-running .xmp-body { animation-duration: 0.28s; }
 @media (prefers-reduced-motion: reduce) {
   .xmp-bulbs--a,
   .xmp-bulbs--b,
-  .xmp-bulbs--c { animation: none; }
+  .xmp-bulbs--c,
+  .xmp-tag__card { animation: none; }
 }
 
 @media print {

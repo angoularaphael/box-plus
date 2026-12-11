@@ -461,19 +461,19 @@
       }
       // Les scripts n'arrivent qu'avec leurs styles : rien ne s'affiche brut, rien n'est mesuré de travers.
       if (legacy) {
-        Promise.all([sheet('/css/noel-ring.css?v=5'), sheet('/css/noel-page.css?v=5')]).then(() => {
+        Promise.all([sheet('/css/noel-ring.css?v=5'), sheet('/css/noel-page.css?v=6')]).then(() => {
           script('/js/noel-ring.js?v=6');
-          script('/js/noel-page.js?v=5');
+          script('/js/noel-page.js?v=6');
         });
         return;
       }
       // Le cadeau à ouvrir à la boxe (hero), le Père Noël et son traîneau (page), et la boutique
       // gelée que les coups sur le cadeau réchauffent (givre, neige posée sur le site, guirlande).
       document.documentElement.classList.add('bc-noel-hiver');
-      Promise.all([sheet('/css/noel-ring.css?v=5'), sheet('/css/noel-page.css?v=4'), sheet('/css/noel-hiver.css?v=2')]).then(() => {
-        script('/js/noel-ring.js?v=5');
+      Promise.all([sheet('/css/noel-ring.css?v=5'), sheet('/css/noel-page.css?v=6'), sheet('/css/noel-hiver.css?v=2')]).then(() => {
+        script('/js/noel-ring.js?v=6');
         script('/js/noel-hiver.js?v=2');
-        script('/js/noel-page.js?v=4');
+        script('/js/noel-page.js?v=6');
       });
     };
     // Le site d'abord : le décor n'arrive qu'une fois la page affichée et le navigateur au repos.
