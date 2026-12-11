@@ -229,6 +229,13 @@
     return floorPx;
   }
   const Z = { el: null, walker: null, flip: null, fig: null, say: null, x: -200, dir: 1, anim: null, seg: null, resume: null, hits: 0, tries: 0, busy: false, check: 0, welcomed: false };
+  const STORE = 'https://boutique.boxingcenter.fr';
+  const onStore = () => /(?:^|\.)boutique\.boxingcenter\.fr$/i.test(location.hostname);
+  const offerHref = () => {
+    if (window.BCPaths && window.BCPaths.link) return window.BCPaths.link('/offre-noel');
+    return (onStore() ? '' : STORE) + '/offre-noel';
+  };
+  const onOfferPage = () => /\/(visuel|offre-noel)/i.test(location.pathname);
 
   /* ---------- Démarrage / arrêt ---------- */
 
@@ -241,6 +248,7 @@
     layer.setAttribute('aria-hidden', 'true');
     doc.body.appendChild(layer);
     readFloor();
+    buildDeal();
 
     if (!reduce && !frozen) buildSnow();
     buildBoxes();
@@ -289,12 +297,13 @@
     Z.welcomed = false;
     const l = layer;
     const g = garland;
+    const d = doc.querySelector('.xmp-deal');
     layer = null;
     garland = null;
     if (Z.anim) Z.anim.cancel();
     Z.anim = null;
     Z.busy = false;
-    const remove = () => { if (l) l.remove(); if (g) g.remove(); };
+    const remove = () => { if (l) l.remove(); if (g) g.remove(); if (d) d.remove(); };
     if (animated && !reduce) {
       [l, g].forEach((n) => n && n.classList.add('is-leaving'));
       setTimeout(remove, 520);
@@ -424,7 +433,12 @@
       boxes.push(box);
       if (mouse) {
         b.addEventListener('pointerenter', () => pop(box));
-        b.addEventListener('click', () => pop(box));
+        b.addEventListener('click', () => {
+          pop(box);
+          if (onOfferPage()) return;
+          track('noel_box_offer', { page: location.pathname, side: side });
+          timers.push(setTimeout(() => { location.href = offerHref(); }, 700));
+        });
       }
     }
     placeBoxes();
@@ -749,7 +763,7 @@
   }
 
   function say(ms, text) {
-    Z.say.textContent = text || 'Ho ho ho !';
+    Z.say.textContent = text || '99 euros les 3 mois !';
     Z.say.classList.toggle('is-long', !!text && text.length > 12);
     Z.say.classList.add('is-on');
     const id = setTimeout(() => Z.say && Z.say.classList.remove('is-on'), ms);
@@ -803,7 +817,7 @@
   }
 
   // Il nargue en marchant : « Tu ne peux pas me toucher ! » — de quoi donner envie d'essayer.
-  const TAUNTS = ['Tu ne peux pas me toucher !', 'Coup de chance !', 'Pas trois fois !', 'D’accord, t’es rapide !'];
+  const TAUNTS = ['99 euros les 3 mois !', '149 euros les 6 mois !', 'Jusqu au 31 decembre !', 'Ouvre les offres de Noel !'];
   // Il s'arrête pour narguer — bien en vue, facile à toucher du doigt — puis repart. Sa bulle ne
   // sort que là où elle ne couvre aucun texte ni bouton : le navigateur donne la place des textes
   // (IntersectionObserver, sans mise en page forcée) ; s'il y en a un, il passe sans rien dire.
@@ -859,7 +873,7 @@
       Z.welcomed = true;
       Z.fig.classList.remove('is-running');
       Z.fig.classList.add('is-laugh');
-      if (level === 0) say(2300, 'Bienvenue au club !');
+      if (level === 0) say(2300, '3 mois 99 euros. 6 mois 149.');
       throwGift(-Z.dir);
       track('noel_party_welcome', { page: location.pathname });
       await wait(2300);
@@ -882,7 +896,7 @@
   // haute, loin du doigt —, la troisième le coup porte : il éclate de rire et lâche un cadeau de
   // sa hotte. (À Halloween, le zombie reculait deux fois avant de tomber.) On ne met pas le Père
   // Noël K.O.
-  const DODGES = ['Raté !', 'Trop lent !'];
+  const DODGES = ['99 euros les 3 mois !', '149 euros les 6 mois !'];
   async function punchSanta(e) {
     if (Z.busy || !alive) return;
     if (e.cancelable) e.preventDefault();
@@ -921,7 +935,7 @@
       Z.tries = 0;
       Z.hits += 1;
       fig.classList.add('is-laugh');
-      say(1600);
+      say(1800, 'Clique le cadeau : 99 et 149 euros');
       throwGift(away);
       track('noel_santa_gift', { page: location.pathname, hits: Z.hits });
       await wait(1600);
@@ -934,7 +948,10 @@
   // Le cadeau lancé décrit une parabole, rebondit au sol et éclate en confettis.
   function throwGift(away) {
     const r = santaRect();
-    const g = el('div', 'xmp-gift', BOX_BODY + `<div class="xmp-gift__lid">${BOX_LID}</div>`);
+    const g = el('a', 'xmp-gift');
+    g.href = offerHref();
+    g.setAttribute('aria-label', 'Offres de Noel : 3 mois 99 euros, 6 mois 149 euros');
+    g.innerHTML = BOX_BODY + `<div class="xmp-gift__lid">${BOX_LID}</div><span class="xmp-gift__tag">99 et 149 euros</span>`;
     layer.appendChild(g);
     const x0 = r.left + r.width * 0.5;
     const y0 = r.top + r.height * 0.2;
@@ -949,9 +966,23 @@
     }
     g.animate(kf, { duration: 900, easing: 'linear', fill: 'forwards' }).onfinish = () => {
       const end = kf[kf.length - 1].transform.replace(/rotate\([^)]*\)/, 'rotate(0deg)');
-      g.animate([{ transform: end, opacity: 1 }, { transform: end + ' scale(1.3)', opacity: 0 }], { duration: 260, fill: 'forwards' }).onfinish = () => g.remove();
+      g.classList.add('is-landed');
       confetti(x0 + dx, ground);
+      g.animate(
+        [{ transform: end, opacity: 1 }, { transform: end, opacity: 1, offset: 0.82 }, { transform: end + ' scale(0.6)', opacity: 0 }],
+        { duration: 5200, fill: 'forwards' }
+      ).onfinish = () => g.remove();
     };
+  }
+
+  function buildDeal() {
+    if (onOfferPage() || doc.querySelector('.xmp-deal')) return;
+    const bar = el('a', 'xmp-deal');
+    bar.href = offerHref();
+    bar.textContent = 'Offre de Noel : 3 mois 99 euros · 6 mois 149 euros. Jusqu au 31 decembre.';
+    const header = doc.getElementById('site-header');
+    if (header && header.parentNode) header.after(bar);
+    else doc.body.insertBefore(bar, doc.body.firstChild);
   }
 
   function confetti(x, y) {

@@ -84,7 +84,13 @@
   const track = (name, props) => {
     try { if (window.BCTrack) window.BCTrack.track(name, props || {}); } catch (e) { /* suivi facultatif */ }
   };
-  const link = (p) => (window.BCPaths && window.BCPaths.link ? window.BCPaths.link(p) : p);
+  const STORE = 'https://boutique.boxingcenter.fr';
+  const onStore = () => /(?:^|\.)boutique\.boxingcenter\.fr$/i.test(location.hostname);
+  const link = (p) => {
+    if (window.BCPaths && window.BCPaths.link) return window.BCPaths.link(p);
+    if (!p || /^https?:/i.test(p) || onStore()) return p;
+    return STORE + (p.charAt(0) === '/' ? p : '/' + p);
+  };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const rand = (a, b) => a + Math.random() * (b - a);
   const easeInOut = (t) => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
@@ -264,12 +270,12 @@
       'div',
       'xm-hint',
       frozen
-        ? `<span class="xm-hint__lead">Tout est gelé ici…</span><strong>${coarse ? 'Tape' : 'Frappe'} le cadeau pour réchauffer.</strong>`
+        ? `<span class="xm-hint__lead">3 mois 99 € · 6 mois 149 €</span><strong>${coarse ? 'Tape' : 'Frappe'} le cadeau, puis prends l'offre de Noël.</strong>`
         : soft
-          ? 'Un cadeau pendu comme un sac…<strong>Frappe-le !</strong>'
+          ? 'Offre de Noël : 99 € et 149 €.<strong>Frappe le cadeau.</strong>'
           : coarse
-            ? 'Un cadeau t’attend…<strong>Tape-le, glisse dessus.</strong>'
-            : 'Un cadeau t’attend…<strong>Ouvre-le à la boxe.</strong>'
+            ? '3 mois 99 € · 6 mois 149 €.<strong>Tape le cadeau.</strong>'
+            : '3 mois 99 € · 6 mois 149 €.<strong>Frappe le cadeau.</strong>'
     );
     hintEl.setAttribute('aria-hidden', 'true');
 
@@ -740,6 +746,8 @@
     let big = false;
     if (b.combo >= 3) { label = 'Combo ×' + b.combo; big = true; }
     else if (b.combo === 2 && !forced) { label = 'Une-deux !'; big = true; }
+    const talk = { 2: '99 € les 3 mois', 4: '149 € les 6 mois', 6: 'Badge compris', 8: 'Jusqu au 31 decembre' };
+    if (talk[b.punches]) { label = talk[b.punches]; big = true; }
     if (!ko) {
       // Au-dessus du cadeau, jamais sur lui ; un seul cri à la fois.
       const c = bagCenter();
@@ -773,7 +781,7 @@
     clearCallout();
     // La leçon des coups se retire : la place est aux cloches.
     hintEl.classList.remove('is-on');
-    callout('K.O.', clamp(c.x, S.w * 0.18, S.w * 0.82), c.y - b.bh * 0.15, 'xm-callout--ko');
+    callout('99 et 149 €', clamp(c.x, S.w * 0.18, S.w * 0.82), c.y - b.bh * 0.15, 'xm-callout--ko');
     // Cloche du ring, cloches de Noël.
     const bell = callout('Ding', clamp(b.px, 90, S.w - 90), b.py + b.chain - 52, 'xm-callout--bell');
     [0, 0.32, 0.64].forEach((d, i) => {
@@ -881,28 +889,41 @@
   const euro = (label) => String(label || '').replace(/,00(\s*€)/, '$1').trim();
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
-  // Les deux formules que le club met en avant sur l'accueil (featured_home, réglé dans l'admin) :
-  // aujourd'hui 44,99 € puis 400 €. Sur la page enfants : Baby Boxe puis Boxe éducative.
+  const NOEL_FALLBACK = [
+    { id: 'noel-3-mois', name: 'Noël 3 mois', price: '99 €', per: '· 3 mois', year: false, audience: 'Adultes', note: 'Au lieu de 150 €. Badge et inscription compris.' },
+    { id: 'noel-6-mois', name: 'Noël 6 mois', price: '149 €', per: '· 6 mois', year: false, audience: 'Adultes', note: 'Au lieu de 250 €. Badge et inscription compris.' },
+  ];
+  function mapOffer(p) {
+    return {
+      id: p.id,
+      name: p.display_name || p.name,
+      price: euro(p.marketing_price_label || p.price_label),
+      per: p.subsection === 'prelevement' ? '/ 4 semaines' : p.duration_label ? '· ' + p.duration_label : '',
+      year: /12\s*mois/i.test(String(p.duration_label || p.name || '')),
+      audience: p.audience || '',
+      note: p.installments_note || (p.price_was_label ? 'Au lieu de ' + p.price_was_label : ''),
+    };
+  }
+  // Accueil et pages club : les deux offres de Noël (99 € / 149 €). Page enfants : Baby Boxe.
   async function loadOffers() {
     if (S.offers) return S.offers;
     try {
-      const url = soft ? '/api/products?tab=abonnements&subsection=enfants' : '/api/products?featured=3';
+      const url = soft ? '/api/products?tab=abonnements&subsection=enfants' : '/api/products?tab=abonnements&subsection=promo';
       const res = await fetch(link(url), { cache: 'no-store' });
       const data = await res.json();
-      S.offers = (data.products || [])
-        .filter((p) => p.active !== false && Number(p.price_cents) > 0)
-        .slice(0, 2)
-        .map((p) => ({
-          id: p.id,
-          name: p.display_name || p.name,
-          price: euro(p.marketing_price_label || p.price_label),
-          per: p.subsection === 'prelevement' ? '/ 4 semaines' : p.duration_label ? '· ' + p.duration_label : '',
-          year: /12\s*mois/i.test(String(p.duration_label || p.name || '')),
-          audience: p.audience || '',
-          note: p.installments_note || '',
-        }));
+      const raw = (data.products || []).filter((p) => p.active !== false && Number(p.price_cents) > 0);
+      if (soft) {
+        S.offers = raw.slice(0, 2).map(mapOffer);
+      } else {
+        const byId = new Map(raw.map((p) => [p.id, p]));
+        S.offers = ['noel-3-mois', 'noel-6-mois']
+          .map((id) => byId.get(id))
+          .filter(Boolean)
+          .map(mapOffer);
+        if (S.offers.length < 2) S.offers = NOEL_FALLBACK;
+      }
     } catch (e) {
-      S.offers = [];
+      S.offers = soft ? [] : NOEL_FALLBACK;
     }
     return S.offers;
   }
@@ -945,8 +966,9 @@
     if (offers.length === 2) {
       card.innerHTML =
         `<p class="xm-card__kicker">Ouvert en ${coups}</p>` +
-        `<p class="xm-card__title">${soft ? 'Joyeux Noël, champion !' : 'Ce Noël, offre-toi le ring.'}</p>` +
+        `<p class="xm-card__title">${soft ? 'Joyeux Noël, champion !' : '3 mois 99 €. 6 mois 149 €.'}</p>` +
         `<div class="xm-offers">${offers.map(offerHtml).join('')}${WRAP_HTML}</div>` +
+        `<p class="xm-card__text">Badge et inscription compris. Jusqu'au 31 décembre. <a class="xm-card__more" href="${link('/offre-noel')}" data-track="noel_ko_landing">Voir la page Offres de Noël</a></p>` +
         '<div class="xm-card__foot"><span class="xm-dots">' +
         offers.map((o, i) => `<button type="button" class="xm-dot" aria-pressed="${i === 0}" aria-label="Voir ${esc(o.name)} à ${esc(o.price)}"></button>`).join('') +
         '</span><button type="button" class="xm-card__again">Un autre cadeau</button></div>';
@@ -966,9 +988,10 @@
       const onEssai = /seance-essai/.test(location.pathname);
       card.innerHTML =
         `<p class="xm-card__kicker">Ouvert en ${coups}</p>` +
-        '<p class="xm-card__title">Ce Noël, offre-toi le ring.</p>' +
-        '<p class="xm-card__text">Séance d’essai sans engagement, débutants bienvenus, dans l’une des salles du club.</p>' +
-        `<div class="xm-card__actions"><a class="btn xm-card__cta" href="${onEssai ? '#' : link('/seance-essai')}" data-track="noel_ko_cta">Réserver ma séance${price ? ' · ' + price : ''}</a>` +
+        '<p class="xm-card__title">3 mois 99 €. 6 mois 149 €.</p>' +
+        '<p class="xm-card__text">Offre de Noël jusqu’au 31 décembre. Badge et inscription compris. Pas de prélèvement après.</p>' +
+        `<div class="xm-card__actions"><a class="btn xm-card__cta" href="${link('/offre-noel')}" data-track="noel_ko_landing">Voir les offres de Noël</a>` +
+        `<a class="btn secondary xm-card__cta" href="${onEssai ? '#' : link('/seance-essai')}" data-track="noel_ko_cta">Séance d’essai${price ? ' · ' + price : ''}</a>` +
         '<button type="button" class="xm-card__again">Un autre cadeau</button></div>';
       if (onEssai) {
         card.querySelector('.xm-card__cta').addEventListener('click', (e) => {
@@ -1227,8 +1250,8 @@
     if (S.hint.coached || S.mode !== 'full' || S.bag.ko || photoHero || S.hint.ok === false || S.hint.side || S.dead) return;
     S.hint.coached = true;
     hintEl.innerHTML = coarse
-      ? 'Glisse ← → : crochet.<strong>Glisse ↑ : uppercut.</strong>'
-      : 'Frappe un côté : crochet.<strong>Le bas : uppercut.</strong>';
+      ? '99 € les 3 mois, 149 € les 6 mois.<strong>Glisse pour frapper plus fort.</strong>'
+      : '99 € les 3 mois, 149 € les 6 mois.<strong>Frappe encore, tu ouvres l’offre.</strong>';
     hintEl.classList.add('is-on', 'is-coach');
     setTimeout(() => hintEl.classList.remove('is-on'), 4200);
   }

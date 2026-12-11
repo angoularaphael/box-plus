@@ -437,6 +437,14 @@ html.bc-noel-ring .xm-front {
 }
 .xm-card__again:hover,
 .xm-card__again:focus-visible { color: #FFB347; }
+.xm-card__more {
+  color: #FFB347;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.xm-card__more:hover,
+.xm-card__more:focus-visible { color: #fff; }
 
 .xm-controls {
   position: absolute;

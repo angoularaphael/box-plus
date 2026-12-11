@@ -155,6 +155,21 @@ test('offres Noel : 3x CB seulement, pas de 4x', () => {
   assert.equal(splitInstallmentCents(14900, 3).reduce((a, b) => a + b, 0), 14900);
 });
 
+test('accueil et cadeaux Noel poussent vers /offre-noel', () => {
+  const home = fs.readFileSync(path.join(__dirname, '..', 'storefront', 'public', 'index.html'), 'utf8');
+  assert.match(home, /href="\/offre-noel"/);
+  assert.match(home, /inscription\?product=noel-3-mois/);
+  assert.match(home, /inscription\?product=noel-6-mois/);
+  const ring = fs.readFileSync(path.join(__dirname, '..', 'storefront', 'public', 'js', 'noel-ring.js'), 'utf8');
+  assert.match(ring, /noel-3-mois/);
+  assert.match(ring, /noel-6-mois/);
+  assert.match(ring, /\/offre-noel/);
+  const page = fs.readFileSync(path.join(__dirname, '..', 'storefront', 'public', 'js', 'noel-page.js'), 'utf8');
+  assert.match(page, /\/offre-noel/);
+  assert.match(page, /99 euros les 3 mois/);
+  assert.match(page, /xmp-deal/);
+});
+
 test('Noël : la note de paiement de l étape 1 annonce le 3x, jamais le 4×', () => {
   for (const id of ['noel-3-mois', 'noel-6-mois']) {
     const note = String(findEnrichedProduct(id).installments_note || '');
