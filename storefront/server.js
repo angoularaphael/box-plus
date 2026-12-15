@@ -1677,9 +1677,6 @@ function createApp() {
 
   require('./lib/billetterie-routes').registerBilletterieRoutes(app, { publicDir: PUBLIC_DIR });
 
-  /* Suivi FIGHT & Furious (billetterie + jeu concours Moteka) dans le back-office. */
-  require('./lib/fight-furious-admin').registerFightFuriousAdminRoutes(app, { isAuthorizedAdmin, logInfo });
-
   app.post('/api/admin/ingest-materiel-catalog', (req, res) => {
     if (!isAuthorizedSync(req)) return res.status(401).json({ ok: false, error: 'unauthorized' });
     try {
@@ -1882,7 +1879,7 @@ function createApp() {
       const { enrichOrdersWithJobErrors } = require('./lib/admin-stats');
       const { getSupabase } = require('./lib/supabase');
 
-      const [inscriptionPaidRaw, funnelOrders, materielOrders, visits, seance, funnelEvents, fightFurious] = await Promise.all([
+      const [inscriptionPaidRaw, funnelOrders, materielOrders, visits, seance, funnelEvents] = await Promise.all([
         listPaidOrdersSinceAsync(paidSince),
         listOrdersCreatedSinceAsync(funnelSince),
         listMaterielOrdersCreatedSinceAsync(paidSince),
@@ -1893,12 +1890,6 @@ function createApp() {
           { days: [], total: 0, flyer: 0, email: 0, whatsapp: 0, sms: 0, other: 0, inscriptions: { total: 0, flyer: 0, email: 0, whatsapp: 0, sms: 0, other: 0 }, conversion_pct: 0 }
         ),
         withTimeout(summarizeFunnelEvents(30), 3000, null),
-        /* FIGHT & Furious (billetterie + concours Moteka) : ne fait jamais echouer les stats. */
-        withTimeout(
-          require('./lib/fight-furious-admin').resumeStats(),
-          8000,
-          { ok: false, error: 'FIGHT & Furious : delai depasse', page: '/admin/fight-furious' }
-        ),
       ]);
 
       let inscriptionPaid = inscriptionPaidRaw;
@@ -1981,7 +1972,6 @@ function createApp() {
         bot_errors_count: extras.bot_errors_count || 0,
         stock_rows,
         inscription_materiel,
-        fight_furious: fightFurious,
         noel_offers,
       });
     } catch (err) {
@@ -7376,7 +7366,6 @@ function createApp() {
     '/admin/': 'admin/index.html',
     '/admin/login': 'admin/login.html',
     '/admin/concours': 'admin/concours.html',
-    '/admin/fight-furious': 'admin/fight-furious.html',
     '/admin/contrats': 'admin/index.html',
     '/contrat': 'contrat.html',
   };

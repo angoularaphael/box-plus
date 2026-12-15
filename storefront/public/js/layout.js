@@ -150,20 +150,6 @@
       </header>`;
   }
 
-  function renderFfSection() {
-    return `
-      <section class="ff-section" id="fight-and-furious" aria-label="FIGHT and Furious">
-        <div class="ff-section__in">
-          <p class="ff-section__k">11 au 13 decembre 2026</p>
-          <h2 class="ff-section__t">FIGHT &amp; Furious</h2>
-          <p class="ff-section__p">Gala de boxe Boxing Center x Moteka, du 11 au 13 décembre 2026 au garage Moteka, Fenouillet.</p>
-          <div class="ff-section__row">
-            <a class="ff-btn ff-btn--on" href="https://fight-and-furious.boxingcenter.fr/?src=btq">Voir l'evenement</a>
-          </div>
-        </div>
-      </section>`;
-  }
-
   function renderFooter() {
     return `
       <footer class="site-footer">
@@ -187,7 +173,6 @@
             <a href="${L('/reglement-interieur')}">Règlement intérieur</a>
             <a href="${L('/politique-confidentialite')}">Confidentialité</a>
             <a href="https://boxingcenter.fr" target="_blank" rel="noopener">boxingcenter.fr</a>
-            <a href="https://fight-and-furious.boxingcenter.fr/?src=btq" target="_blank" rel="noopener">FIGHT &amp; Furious</a>
           </div>
         </div>
         <div class="footer-bottom">
@@ -506,11 +491,7 @@
     const footerSlot = document.getElementById('site-footer');
     if (headerSlot) headerSlot.innerHTML = renderHeader();
     if (footerSlot) {
-      const p = currentPath();
-      // La section FIGHT & Furious s'arrête le 13 décembre 2026 (dernier jour du gala), heure de Paris.
-      const ffOver = parisDay() >= '2026-12-13';
-      const skipFf = ffOver || /billet|checkout|inscription|paiement|contrat|success|admin/i.test(p);
-      footerSlot.innerHTML = (skipFf ? '' : renderFfSection()) + renderFooter();
+      footerSlot.innerHTML = renderFooter();
     }
     initNav();
     renderResumeBar();
@@ -519,28 +500,10 @@
     updateCartBadge();
     window.addEventListener('bccart:change', updateCartBadge);
     ensureTracking();
-    ensureFfPromo();
     ensureChloe();
     ensureHalloween();
     ensureNoel();
     ensureFavicon();
-  }
-
-  function ensureFfPromo() {
-    if (document.querySelector('script[data-ff-promo]')) return;
-    // Le bandeau FIGHT & Furious s'arrête le 10 décembre 2026 (heure de Paris) : à partir de ce
-    // jour, il n'est plus chargé, et le Père Noël redescend courir en bas de l'écran.
-    const day = parisDay();
-    if (day && day >= '2026-12-10') return;
-    const p = currentPath();
-    if (/^\/admin(\/|$)/i.test(p) || /\/admin\//i.test(location.pathname)) return;
-    if (/billet|checkout|inscription|paiement|contrat|success/i.test(p)) return;
-    const s = document.createElement('script');
-    s.src = 'https://fight-and-furious.boxingcenter.fr/ff-promo.js?v=3';
-    s.defer = true;
-    s.dataset.ffPromo = '1';
-    s.dataset.src = 'btq';
-    document.body.appendChild(s);
   }
 
   function ensureFavicon() {

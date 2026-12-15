@@ -70,7 +70,7 @@ function billetterieOuverte(env = process.env) {
 const METHODES = ['paypal', 'payplug'];
 const QUANTITE_MAX = 10;
 const TABLE = 'boxplus_billets';
-const NOTIFY_DEFAULT = ['boxingcenter31@gmail.com', 'contact@moteka.fr'];
+const NOTIFY_DEFAULT = ['boxingcenter31@gmail.com'];
 
 function listeProduits() {
   return Object.values(PRODUITS).map((p) => ({ ...p }));

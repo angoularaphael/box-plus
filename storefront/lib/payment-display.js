@@ -6,8 +6,8 @@ const { ROOT } = require('../../lib/utils');
 const { logError } = require('../../lib/logger');
 const { getSupabase } = require('./supabase');
 const { getDevSession } = require('./dev-session');
-const { isNoblartPaypalOfferProduct } = require('../../lib/billing-plan');
 const { isLicenceLoisirsProduct } = require('../../lib/offer-document-copy');
+const { isNoblartPaypalOfferProduct } = require('../../lib/billing-plan');
 
 const CONFIG_KEY = 'payment_display';
 const DEFAULTS = { payplug: true, paypal: true, cawl: true };

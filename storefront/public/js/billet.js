@@ -70,8 +70,6 @@
       cote.innerHTML =
         '<div class="bil-billet-logos">' +
         '<img src="/img/billetterie/boxing-center.png" alt="Boxing Center" width="105" height="49">' +
-        '<span aria-hidden="true">x</span>' +
-        '<img src="/img/billetterie/moteka-blanc.svg" alt="Moteka" width="110" height="13">' +
         '</div>';
       cote.appendChild(qr);
       corps.appendChild(dl);

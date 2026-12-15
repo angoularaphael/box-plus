@@ -123,7 +123,7 @@ test('confirmation : marque payee, envoie le billet une seule fois avec QR en pi
   assert.match(client[0].text, /Brad Bruel/);
   assert.match(client[0].text, /FF-/);
   const internes = envois.map((m) => m.to).filter((t) => t !== 'brad@exemple.fr').sort();
-  assert.deepStrictEqual(internes, ['boxingcenter31@gmail.com', 'contact@moteka.fr']);
+  assert.deepStrictEqual(internes, ['boxingcenter31@gmail.com']);
 });
 
 test('montant PayPal lu sur la capture', () => {
