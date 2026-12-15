@@ -41,6 +41,19 @@ function onVercel() {
   return Boolean(process.env.VERCEL);
 }
 
+function preferSmtp() {
+  return String(process.env.BREVO_PREFER_SMTP || '').trim() === '1';
+}
+
+function apiLooksBlocked(msg) {
+  const m = String(msg || '').toLowerCase();
+  return (
+    /not yet activated|smtp account|suspend|disabled|blocked|invalid.*key|unauthorized|forbidden/.test(
+      m
+    )
+  );
+}
+
 function normalizeAttachments(attachments = []) {
   const out = [];
   for (const att of attachments) {
@@ -148,20 +161,44 @@ async function sendEmailViaBrevo({ to, subject, html, text, replyTo, attachments
   if (!to) throw new Error('Destinataire email manquant');
   if (!apiKeyConfigured() && !smtpConfigured()) return null;
 
-  if (apiKeyConfigured()) {
-    return sendViaRestApi({ to, subject, html, text, replyTo, attachments, cc, fromName, fromEmail, headers });
+  const smtpOpts = { to, subject, html, text, replyTo, attachments, cc, fromName, fromEmail };
+
+  if (smtpConfigured() && (preferSmtp() || !apiKeyConfigured())) {
+    return sendViaSmtp(smtpOpts);
   }
 
-  if (onVercel()) {
+  if (apiKeyConfigured()) {
+    try {
+      return await sendViaRestApi({
+        to,
+        subject,
+        html,
+        text,
+        replyTo,
+        attachments,
+        cc,
+        fromName,
+        fromEmail,
+        headers,
+      });
+    } catch (err) {
+      if (smtpConfigured() && apiLooksBlocked(err.message)) {
+        return sendViaSmtp(smtpOpts);
+      }
+      throw err;
+    }
+  }
+
+  if (onVercel() && !smtpConfigured()) {
     return null;
   }
 
-  return sendViaSmtp({ to, subject, html, text, replyTo, attachments, cc, fromName, fromEmail });
+  return sendViaSmtp(smtpOpts);
 }
 
 function isConfigured() {
-  // Sur Vercel, seul l'API REST Brevo fonctionne (SMTP souvent bloqué)
-  if (onVercel()) return apiKeyConfigured();
+  if (preferSmtp() && smtpConfigured()) return true;
+  if (onVercel()) return apiKeyConfigured() || smtpConfigured();
   return apiKeyConfigured() || smtpConfigured();
 }
 
