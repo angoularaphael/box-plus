@@ -2197,6 +2197,35 @@ function createApp() {
     });
   });
 
+  app.get('/api/cron/test-email', async (req, res) => {
+    if (!isAuthorizedCron(req)) return res.status(401).json({ ok: false, error: 'unauthorized' });
+    const to = String(req.query.to || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
+      return res.status(400).json({ ok: false, error: 'invalid to' });
+    }
+    try {
+      const brevo = require('./lib/brevo-send');
+      if (!brevo.isConfigured()) {
+        return res.status(503).json({ ok: false, error: 'mail not configured' });
+      }
+      const out = await brevo.sendEmailViaBrevo({
+        to,
+        subject: 'Test envoi boutique Boxing Center',
+        html: `<p>Test depuis la prod boutique (${new Date().toISOString()}).</p>`,
+        text: 'Test envoi boutique Boxing Center',
+      });
+      res.json({
+        ok: true,
+        to,
+        sender: brevo.senderEmail(),
+        preferSmtp: process.env.BREVO_PREFER_SMTP || '',
+        result: out,
+      });
+    } catch (err) {
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
   app.get('/api/cron/inscription-nudges', async (req, res) => {
     if (!isAuthorizedCron(req)) return res.status(401).json({ ok: false, error: 'unauthorized' });
     try {
