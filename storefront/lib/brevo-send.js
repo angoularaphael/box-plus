@@ -22,7 +22,12 @@ function smtpConfigured() {
 }
 
 function senderEmail() {
-  return process.env.BREVO_SENDER_EMAIL || DEFAULT_SENDER_EMAIL;
+  const configured = process.env.BREVO_SENDER_EMAIL || '';
+  if (smtpLogin().startsWith('c8c262001@')) {
+    if (configured && !configured.includes('contact@boxingcenter.fr')) return configured;
+    return 'david@toulouse-minimes-boxing-club.fr';
+  }
+  return configured || DEFAULT_SENDER_EMAIL;
 }
 
 function senderName() {
@@ -97,7 +102,7 @@ let smtpTransport = null;
 function getSmtpTransport() {
   if (!smtpTransport) {
     const host = process.env.SMTP_HOST || process.env.BREVO_SMTP_HOST || 'smtp-relay.brevo.com';
-    const user = process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN;
+    const user = smtpLogin();
     const pass = process.env.SMTP_PASS || process.env.BREVO_SMTP_KEY;
     const port = Number(process.env.SMTP_PORT || process.env.BREVO_SMTP_PORT || 587);
     smtpTransport = nodemailer.createTransport({
@@ -226,6 +231,7 @@ module.exports = {
   senderEmail,
   senderName,
   defaultReplyTo,
+  smtpLogin,
   apiKeyConfigured,
   isConfigured,
   sendEmailViaBrevo,

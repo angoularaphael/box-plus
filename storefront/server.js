@@ -2226,12 +2226,14 @@ function createApp() {
         result: out,
       });
     } catch (err) {
-      const login = process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN || '';
+      const mask = (s) => String(s || '').replace(/(.{6}).+(@.+)/, '$1…$2');
       res.status(500).json({
         ok: false,
         error: err.message,
         sender: brevo.senderEmail(),
-        smtpLogin: login.replace(/(.{6}).+(@.+)/, '$1…$2'),
+        smtpLogin: mask(brevo.smtpLogin?.() || process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN),
+        smtpUserEnv: mask(process.env.SMTP_USER),
+        brevoLoginEnv: mask(process.env.BREVO_SMTP_LOGIN),
         hasSmtpPass: Boolean(process.env.SMTP_PASS),
         hasBrevoSmtpKey: Boolean(process.env.BREVO_SMTP_KEY),
       });
