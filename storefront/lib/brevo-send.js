@@ -41,8 +41,15 @@ function onVercel() {
   return Boolean(process.env.VERCEL);
 }
 
+function smtpLogin() {
+  return String(process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN || '').trim();
+}
+
 function preferSmtp() {
-  return String(process.env.BREVO_PREFER_SMTP || '').trim() === '1';
+  if (String(process.env.BREVO_PREFER_SMTP || '').trim() === '1') return true;
+  // Repli Brevo TMBC (c8c262001) : forcer SMTP sans variable Vercel oubliee
+  if (smtpLogin().startsWith('c8c262001@') && smtpConfigured()) return true;
+  return false;
 }
 
 function apiLooksBlocked(msg) {
