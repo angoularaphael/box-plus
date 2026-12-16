@@ -2203,8 +2203,8 @@ function createApp() {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)) {
       return res.status(400).json({ ok: false, error: 'invalid to' });
     }
+    const brevo = require('./lib/brevo-send');
     try {
-      const brevo = require('./lib/brevo-send');
       if (!brevo.isConfigured()) {
         return res.status(503).json({ ok: false, error: 'mail not configured' });
       }
@@ -2214,15 +2214,27 @@ function createApp() {
         html: `<p>Test depuis la prod boutique (${new Date().toISOString()}).</p>`,
         text: 'Test envoi boutique Boxing Center',
       });
+      const login = process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN || '';
       res.json({
         ok: true,
         to,
         sender: brevo.senderEmail(),
         preferSmtp: process.env.BREVO_PREFER_SMTP || '',
+        smtpLogin: login.replace(/(.{6}).+(@.+)/, '$1…$2'),
+        hasSmtpPass: Boolean(process.env.SMTP_PASS),
+        hasBrevoSmtpKey: Boolean(process.env.BREVO_SMTP_KEY),
         result: out,
       });
     } catch (err) {
-      res.status(500).json({ ok: false, error: err.message });
+      const login = process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN || '';
+      res.status(500).json({
+        ok: false,
+        error: err.message,
+        sender: brevo.senderEmail(),
+        smtpLogin: login.replace(/(.{6}).+(@.+)/, '$1…$2'),
+        hasSmtpPass: Boolean(process.env.SMTP_PASS),
+        hasBrevoSmtpKey: Boolean(process.env.BREVO_SMTP_KEY),
+      });
     }
   });
 
