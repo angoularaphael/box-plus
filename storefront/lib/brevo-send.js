@@ -42,7 +42,18 @@ function onVercel() {
 }
 
 function smtpLogin() {
-  return String(process.env.SMTP_USER || process.env.BREVO_SMTP_LOGIN || '').trim();
+  const smtpUser = String(process.env.SMTP_USER || '').trim();
+  const brevoLogin = String(process.env.BREVO_SMTP_LOGIN || '').trim();
+  const pass = process.env.SMTP_PASS || process.env.BREVO_SMTP_KEY;
+  // Vercel peut encore avoir SMTP_USER=ae591b… alors que la cle xsmtpsib est pour c8c262001
+  if (
+    pass &&
+    smtpUser.startsWith('ae591b') &&
+    brevoLogin.startsWith('c8c262001@')
+  ) {
+    return brevoLogin;
+  }
+  return smtpUser || brevoLogin;
 }
 
 function preferSmtp() {
