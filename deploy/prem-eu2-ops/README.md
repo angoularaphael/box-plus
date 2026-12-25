@@ -1,14 +1,14 @@
-# Bot operations Eddy — 37.27.162.36:22468
+# Bot operations Eddy — fi11.bot-hosting.cloud:25238
 
 Bot **ops** Boxing Center (`BOT_ROLE=ops`) : resils, verifs, echeancier, nudges, anniversaires (Brevo + SMS), **job quotidien 15h** (impayes SEPA + migration Balma / Etats-Unis vers Minimes).
 
 Les **inscriptions** restent sur :
 - Raphael `BOXPLUS_BOT_URL` (`http://172.81.128.14:22189`)
-- Eddy ventes `BOXPLUS_BOT_URL_SALES_2` (`http://37.27.162.36:22490`)
+- Eddy ventes `BOXPLUS_BOT_URL_SALES_2` (`http://fi4.bot-hosting.cloud:25180`)
 
 ## Deploiement BotHosting
 
-1. Serveur Pterodactyl — port **22468**
+1. Serveur BotHosting — port **25238**
 2. Uploader a la racine `/home/container/` :
    - `index.js` (ce dossier)
    - `.env` (copier depuis `.env.example`, remplir Eddy + `SYNC_SECRET` + Brevo + SMS)
@@ -24,7 +24,7 @@ Si la console reste bloquee sur `Cloning into ...` : **Stop**, supprimer le doss
 |----------|--------|
 | `BOT_ROLE` | `ops` |
 | `BOT_ID` | `eddy-ops` |
-| `BOT_HTTP_PORT` | `22468` |
+| `BOT_HTTP_PORT` | `25238` |
 | `DECIPLUS_USER` | compte Eddy |
 | `BOT_CATALOG_PUSH_ENABLED` | `false` |
 | `SYNC_SECRET` | meme secret que Vercel |
@@ -37,7 +37,7 @@ Si la console reste bloquee sur `Cloning into ...` : **Stop**, supprimer le doss
 ## Cote Vercel (boutique)
 
 ```env
-BOXPLUS_BOT_URL_OPS=http://37.27.162.36:22468
+BOXPLUS_BOT_URL_OPS=http://fi11.bot-hosting.cloud:25238
 ```
 
-Health : `http://37.27.162.36:22468/health` -> `bot_id: "eddy-ops"`.
+Health : `http://fi11.bot-hosting.cloud:25238/health` -> `bot_id: "eddy-ops"`.

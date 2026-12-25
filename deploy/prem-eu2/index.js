@@ -90,7 +90,7 @@ loadEnvFile(ENV_FILE);
 
 process.env.BOT_ROLE = process.env.BOT_ROLE || 'sales';
 process.env.BOT_ID = process.env.BOT_ID || 'eddy';
-process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '22490';
+process.env.BOT_HTTP_PORT = process.env.SERVER_PORT || process.env.BOT_HTTP_PORT || process.env.PORT || '22490';
 process.env.DECIPLUS_HEADLESS = process.env.DECIPLUS_HEADLESS || 'true';
 process.env.DECIPLUS_FAST = process.env.DECIPLUS_FAST || '1';
 process.env.BOT_CATALOG_PUSH_ENABLED = process.env.BOT_CATALOG_PUSH_ENABLED || 'false';

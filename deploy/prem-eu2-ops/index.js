@@ -109,7 +109,7 @@ loadEnvFile(ENV_FILE);
 
 process.env.BOT_ROLE = process.env.BOT_ROLE || 'ops';
 process.env.BOT_ID = process.env.BOT_ID || 'eddy-ops';
-process.env.BOT_HTTP_PORT = process.env.BOT_HTTP_PORT || process.env.PORT || '22468';
+process.env.BOT_HTTP_PORT = process.env.SERVER_PORT || process.env.BOT_HTTP_PORT || process.env.PORT || '22468';
 process.env.PORT = process.env.BOT_HTTP_PORT;
 process.env.DECIPLUS_HEADLESS = process.env.DECIPLUS_HEADLESS || 'true';
 process.env.DECIPLUS_FAST = process.env.DECIPLUS_FAST || '1';
