@@ -11,6 +11,8 @@
  *
  *   node scripts/migrate-zone-actives-to-minimes.js --check --chrome
  *   node scripts/migrate-zone-actives-to-minimes.js --chrome
+ *   node scripts/migrate-zone-actives-to-minimes.js --zone=etats-unis --check
+ *   node scripts/migrate-zone-actives-to-minimes.js --zone=etats-unis
  */
 require('dotenv').config();
 process.env.DECIPLUS_FAST = process.env.DECIPLUS_FAST || '1';
@@ -39,16 +41,30 @@ const ONLY = new Set(
     .filter(Boolean)
 );
 const CONCURRENCY =Math.max(1, Number(process.env.MIGRATE_CONTRACT_CONCURRENCY || 8));
-const SOURCE_ZONES = [
-  { id: '1', label: 'Balma' },
-  { id: '7', label: 'Etats-Unis' },
+const ALL_SOURCE_ZONES = [
+  { id: '1', label: 'Balma', aliases: ['1', 'balma'] },
+  { id: '7', label: 'Etats-Unis', aliases: ['7', 'etats-unis', 'etatsunis', 'usa'] },
 ];
+const ZONE_FILTER = String(
+  (process.argv.find((arg) => arg.startsWith('--zone=')) || '').slice(7) || ''
+)
+  .trim()
+  .toLowerCase()
+  .normalize('NFD')
+  .replace(/[\u0300-\u036f]/g, '')
+  .replace(/[^a-z0-9-]/g, '');
+const SOURCE_ZONES = ZONE_FILTER
+  ? ALL_SOURCE_ZONES.filter((zone) => zone.aliases.includes(ZONE_FILTER))
+  : ALL_SOURCE_ZONES;
 const ZONE_MINIMES = '2';
 const OUT = path.join(__dirname, '..', 'data', `migrate-zone-actives-${Date.now()}.json`);
 const LOG = path.join(__dirname, '..', 'data', 'migrate-zone-actives.log');
 
 if (ZONE_MINIMES !== '2' || SOURCE_ZONES.some((zone) => zone.id === ZONE_MINIMES)) {
   throw new Error('Direction interdite : seule Balma (1) ou Etats-Unis (7) vers Minimes (2)');
+}
+if (ZONE_FILTER && !SOURCE_ZONES.length) {
+  throw new Error('Zone source inconnue : utiliser --zone=etats-unis ou --zone=balma');
 }
 
 function logLine(...parts) {
@@ -260,7 +276,7 @@ function shouldMigrate(member, active) {
 
   const report = {
     mode: CHECK ? 'check' : 'apply',
-    direction: 'Balma zone 1 et Etats-Unis zone 7 vers Minimes zone 2',
+    direction: `${SOURCE_ZONES.map((zone) => `${zone.label} zone ${zone.id}`).join(' et ')} vers Minimes zone 2`,
     since: SINCE,
     started_at: new Date().toISOString(),
     source_count: 0,
