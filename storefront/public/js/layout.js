@@ -366,7 +366,7 @@
     }
   }
 
-  // Noël : du 26 novembre au 4 janvier, heure de Paris. ?noel=1 force la scène hors fenêtre,
+  // Noël : du 26 novembre au 7 janvier, heure de Paris. ?noel=1 force la scène hors fenêtre,
   // ?noel=0 la coupe, ?noel=v1 montre le premier décor seul (sac-cadeau, Père Noël, sans la
   // boutique gelée). Jusqu'au 10 décembre le bandeau FIGHT & Furious est encore en bas de
   // l'écran : le Père Noël marche juste au-dessus, puis redescend quand le bandeau s'en va.
@@ -390,7 +390,7 @@
     }
     if (flag === '0') return;
     const day = parisDay();
-    const inWindow = day >= '2026-11-26' && day <= '2027-01-04';
+    const inWindow = day >= '2026-11-26' && day <= '2027-01-07';
     const forced = flag === '1' || flag === 'v1' || flag === 'v2';
     if (!forced && !inWindow) return;
     const legacy = flag === 'v1';

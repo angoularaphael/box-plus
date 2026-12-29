@@ -264,7 +264,7 @@
         later(() => {
           if (!alive || run !== runs) return;
           sleighLoop();
-          tagLoop();
+          wheelLoop();
         });
       });
       window.addEventListener('scroll', onScroll, { passive: true });
@@ -816,7 +816,7 @@
   }
 
   // Il nargue en marchant : « Tu ne peux pas me toucher ! » — de quoi donner envie d'essayer.
-  const TAUNTS = ['99 euros les 3 mois !', '149 euros les 6 mois !', 'Jusqu au 31 decembre !', 'Ouvre les offres de Noel !'];
+  const TAUNTS = ['99 euros les 3 mois !', '149 euros les 6 mois !', 'Jusqu au 7 janvier !', 'Ouvre les offres de Noel !'];
   // Il s'arrête pour narguer — bien en vue, facile à toucher du doigt — puis repart. Sa bulle ne
   // sort que là où elle ne couvre aucun texte ni bouton : le navigateur donne la place des textes
   // (IntersectionObserver, sans mise en page forcée) ; s'il y en a un, il passe sans rien dire.
@@ -974,48 +974,65 @@
     };
   }
 
-  /* Etiquette cadeau : elle traverse l'ecran, pas le menu. Clic = page Offres de Noel. */
-  async function tagLoop() {
+  /* Roue de l'offre : elle roule a travers l'ecran. Clic = page Offres de Noel. */
+  async function wheelLoop() {
     if (onOfferPage() || reduce) return;
-    const t = el('a', 'xmp-tag');
+    const t = el('a', 'xmp-wheel');
     t.href = offerHref();
-    t.setAttribute('aria-label', 'Offres de Noel : 3 mois 99 euros, 6 mois 149 euros');
+    t.setAttribute('aria-label', 'Offre de Noel : 3 mois 99 euros. Clique la roue.');
     t.innerHTML =
-      '<span class="xmp-tag__string" aria-hidden="true"></span>' +
-      '<span class="xmp-tag__card"><span class="xmp-tag__k">Offre de Noel</span>' +
-      '<span class="xmp-tag__p">3 mois 99 € · 6 mois 149 €</span></span>';
-    t.addEventListener('click', () => track('noel_tag_offer', { page: location.pathname }));
+      '<span class="xmp-wheel__disk" aria-hidden="true"></span>' +
+      '<span class="xmp-wheel__peg" aria-hidden="true"></span>' +
+      '<span class="xmp-wheel__hub">99</span>';
+    t.addEventListener('click', () => track('noel_wheel_offer', { page: location.pathname }));
     t.hidden = true;
     layer.appendChild(t);
     await wait(partyPage() ? 2800 : rand(3500, 7000));
     while (alive) {
       while (alive && (scrolling || typing)) await wait(400);
       if (!alive) return;
-      if (!doc.hidden) await flyTag(t);
+      if (!doc.hidden) await rollWheel(t);
       await wait(rand(12000, 20000));
     }
   }
 
-  function flyTag(t) {
+  function rollWheel(t) {
     return new Promise((resolve) => {
       const W = innerWidth;
+      const mobile = W < 600;
+      const size = mobile ? 72 : 108;
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const y = innerHeight * rand(0.38, 0.58);
-      const x0 = dir > 0 ? -240 : W + 48;
-      const x1 = dir > 0 ? W + 48 : -240;
+      const y = mobile ? innerHeight * rand(0.28, 0.4) : innerHeight * rand(0.34, 0.5);
+      const x0 = dir > 0 ? -size : W + 8;
+      const x1 = dir > 0 ? W + 8 : -size;
+      const dist = Math.abs(x1 - x0);
+      const rad = size / 2;
+      const turns = (dist / (Math.PI * size)) * 360 * (dir > 0 ? 1 : -1);
+      t.style.width = size + 'px';
+      t.style.height = size + 'px';
       t.hidden = false;
-      const anim = t.animate(
+      const duration = mouse ? 9000 : 12000;
+      const disk = t.querySelector('.xmp-wheel__disk');
+      t.animate(
         [
-          { transform: `translate(${x0.toFixed(1)}px,${y.toFixed(1)}px) rotate(${dir * -14}deg)` },
-          { transform: `translate(${((x0 + x1) / 2).toFixed(1)}px,${(y - 28).toFixed(1)}px) rotate(${dir * 10}deg)` },
-          { transform: `translate(${x1.toFixed(1)}px,${y.toFixed(1)}px) rotate(${dir * -8}deg)` },
+          { transform: `translate(${x0.toFixed(1)}px,${y.toFixed(1)}px)` },
+          { transform: `translate(${x1.toFixed(1)}px,${y.toFixed(1)}px)` },
         ],
-        { duration: mouse ? 8800 : 11000, easing: 'linear' }
-      );
-      anim.onfinish = () => {
+        { duration, easing: 'linear' }
+      ).onfinish = () => {
         t.hidden = true;
         resolve();
       };
+      if (disk) {
+        disk.animate(
+          [
+            { transform: 'rotate(0deg)' },
+            { transform: `rotate(${turns.toFixed(0)}deg)` },
+          ],
+          { duration, easing: 'linear' }
+        );
+      }
+      void rad;
     });
   }
 

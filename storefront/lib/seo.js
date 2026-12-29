@@ -235,7 +235,7 @@ const PAGE_JSONLD = {
         price: '99.00',
         priceCurrency: 'EUR',
         availability: 'https://schema.org/InStock',
-        priceValidUntil: '2026-12-31',
+        priceValidUntil: '2027-01-07',
         itemOffered: {
           '@type': 'Service',
           name: 'Abonnement boxe 3 mois — offre de Noël',
@@ -249,7 +249,7 @@ const PAGE_JSONLD = {
         price: '149.00',
         priceCurrency: 'EUR',
         availability: 'https://schema.org/InStock',
-        priceValidUntil: '2026-12-31',
+        priceValidUntil: '2027-01-07',
         itemOffered: {
           '@type': 'Service',
           name: 'Abonnement boxe 6 mois — offre de Noël',
