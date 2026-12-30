@@ -349,3 +349,23 @@ test('pas de relance SMS (« vous n’avez pas finalisé »), e-mail 3 fois', ()
     false
   );
 });
+
+test('relances : compteur remis à zéro au paiement, paniers anciens ou doublons ignorés', () => {
+  const { isNudgeDue, selectDueNudges } = require('../storefront/lib/inscription-nudge');
+  const now = Date.parse('2026-12-30T18:00:00.000Z');
+  const client = (email) => ({ access_token: 't'.repeat(48), customer_short: { first_name: 'Test', email } });
+  const before = '2026-12-22T10:39:00.000Z';
+  const nudged = { nudge_attempts: 3, last_nudge_at: before, nudge_sent_at: before, nudge_email_sent_at: before, nudge_queued_at: before, step_entered_at: before };
+  const paid = { ...client('a@test.local'), order_id: 'A', step: 6, payment: { status: 'paid', paid_at: '2026-12-29T10:03:00.000Z' }, funnel: nudged };
+  assert.equal(isNudgeDue(paid, now), true, '3 relances avant paiement → repart à zéro');
+  assert.equal(isNudgeDue({ ...paid, payment: { status: 'paid', paid_at: '2026-12-20T10:00:00.000Z' } }, now), false, '3 relances après paiement → plafond');
+  const manual = (at) => ({ ...paid, funnel: { ...nudged, last_nudge_at: at, resume_email_sent_at: at } });
+  assert.equal(isNudgeDue(manual('2026-12-30T16:33:00.000Z'), now), false, 'mail manuel récent');
+  assert.equal(isNudgeDue(manual('2026-12-29T16:33:00.000Z'), now), true, 'mail manuel de plus de 24 h');
+  const cart = (email, at) => ({ ...client(email), order_id: email + at, step: 4, payment: { status: 'pending' }, funnel: { step_entered_at: at } });
+  const recent = '2026-12-30T16:00:00.000Z';
+  assert.equal(isNudgeDue(cart('b@test.local', recent), now), true);
+  assert.equal(isNudgeDue(cart('b@test.local', '2026-12-29T12:00:00.000Z'), now), false, 'panier de plus de 3 h');
+  const due = selectDueNudges([paid, cart('A@test.local', recent), cart('b@test.local', recent)], now);
+  assert.deepEqual(due.map((o) => o.customer_short.email), ['a@test.local', 'b@test.local']);
+});

@@ -8,6 +8,10 @@ const NUDGE_AFTER_MS = Number(process.env.BOXPLUS_INSCRIPTION_NUDGE_MS || 30 * 6
 const MAX_NUDGE_ATTEMPTS = 3;
 const LEGACY_MAX_AGE_MS = 24 * 60 * 60 * 1000;
 const QUEUE_RETRY_MS = 3 * 60 * 1000;
+/** Au-delà, un panier non payé n'est plus relancé (évite les rafales après une panne du déclencheur). */
+const UNPAID_MAX_AGE_MS = 3 * 60 * 60 * 1000;
+/** Après un mail de reprise envoyé à la main, on laisse une journée au client. */
+const MANUAL_RESUME_GAP_MS = 24 * 60 * 60 * 1000;
 
 function nudgeDelayMs() {
   return NUDGE_AFTER_MS;
@@ -39,6 +43,29 @@ function nudgeWhatsappDone(order) {
 function shouldSendNudgeSms() {
   return false;
 }
+
+/** Relances parties avant le paiement : elles ne comptent pas pour la signature du dossier. */
+function nudgesPredatePayment(order) {
+  if (!isPaidIncomplete(order)) return false;
+  const paid = Date.parse(order.payment?.paid_at || '');
+  if (!Number.isFinite(paid)) return false;
+  const f = order.funnel || {};
+  const stamps = [f.nudge_queued_at, f.nudge_email_sent_at, f.nudge_sent_at, f.nudge_whatsapp_sent_at]
+    .map((v) => Date.parse(v || ''))
+    .filter(Number.isFinite);
+  return stamps.length > 0 && Math.max(...stamps) < paid;
+}
+
+const NUDGE_RESET = {
+  nudge_attempts: 0,
+  nudge_queued_at: null,
+  nudge_sent_at: null,
+  nudge_email_sent_at: null,
+  nudge_email_skipped: null,
+  nudge_whatsapp_sent_at: null,
+  nudge_whatsapp_skipped_at: null,
+  nudge_whatsapp_skipped: null,
+};
 
 function nudgeAttemptCount(order) {
   const n = Number(order?.funnel?.nudge_attempts || 0);
@@ -95,6 +122,12 @@ function firstAttemptIncomplete(order) {
 
 function isNudgeDue(order, now = Date.now(), { force = false } = {}) {
   if (!isStuckIncomplete(order)) return false;
+  if (nudgesPredatePayment(order)) order = { ...order, funnel: { ...order.funnel, ...NUDGE_RESET } };
+  if (!force) {
+    if (!isPaidIncomplete(order) && now - stepEnteredMs(order) > UNPAID_MAX_AGE_MS) return false;
+    const manual = Date.parse(order.funnel?.resume_email_sent_at || '');
+    if (Number.isFinite(manual) && now - manual < MANUAL_RESUME_GAP_MS) return false;
+  }
   if (nudgeFullySent(order)) return false;
   const queuedAt = Date.parse(order.funnel?.nudge_queued_at || '');
   if (!force && Number.isFinite(queuedAt) && now - queuedAt < QUEUE_RETRY_MS) return false;
@@ -459,10 +492,24 @@ function summarizeNudge(order) {
   };
 }
 
+/** Un client qui a déjà payé ne doit pas être relancé pour ses anciens paniers non payés. */
+function selectDueNudges(orders, now = Date.now()) {
+  const key = (o) => customerEmail(o).toLowerCase();
+  const paidEmails = new Set(
+    orders
+      .filter((o) => isInscriptionTunnel(o) && String(o.payment?.status || '') === 'paid')
+      .map(key)
+      .filter(Boolean)
+  );
+  return orders.filter(
+    (o) => isNudgeDue(o, now) && (isPaidIncomplete(o) || !paidEmails.has(key(o)))
+  );
+}
+
 async function listDueNudges(now = Date.now()) {
   const since = new Date(now - 21 * 24 * 60 * 60 * 1000).toISOString();
   const all = await listOrdersCreatedSinceAsync(since);
-  return all.filter((o) => isNudgeDue(o, now)).map(summarizeNudge);
+  return selectDueNudges(all, now).map(summarizeNudge);
 }
 
 async function patchNudgeFunnel(orderId, patch) {
@@ -531,6 +578,7 @@ async function dispatchOneNudge(orderId, { force = false } = {}) {
 }
 
 async function sendAndMarkNudge(order) {
+  if (nudgesPredatePayment(order)) await patchNudgeFunnel(order.order_id, NUDGE_RESET);
   await markNudgeQueued(order.order_id);
   const out = {
     ok: true,
@@ -654,6 +702,7 @@ module.exports = {
   nudgeWhatsappDone,
   shouldSendNudgeSms,
   nudgeFullySent,
+  selectDueNudges,
   listDueNudges,
   markNudgeQueued,
   markNudgeSent,
