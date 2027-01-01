@@ -425,6 +425,40 @@
             </div>
           </div>
 
+          <div id="srcStatsWrap" style="margin-top:24px">
+            <h3 class="admin-catalog-block-title">Publicités : résultats par code</h3>
+            <p class="admin-section-desc">Le code est celui du lien de la pub, par exemple <code>/offre-noel?src=video</code>. Visites : personnes arrivées par ce lien, comptées une fois chacune. Commencées : salle choisie. Payées : au jour du paiement.</p>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px">
+              <label for="srcFrom" style="font-size:13px;color:var(--bc-muted)">Du</label>
+              <input type="date" id="srcFrom" class="admin-search" style="width:150px" />
+              <label for="srcTo" style="font-size:13px;color:var(--bc-muted)">au</label>
+              <input type="date" id="srcTo" class="admin-search" style="width:150px" />
+              <button type="button" class="btn sm" id="loadSrcStatsBtn">Afficher</button>
+            </div>
+            <p class="form-msg" id="srcStatsMsg" role="status"></p>
+            <div style="overflow-x:auto;margin-top:12px">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Code (src)</th>
+                    <th style="text-align:right">Visites</th>
+                    <th style="text-align:right">Inscriptions commencées</th>
+                    <th style="text-align:right">Inscriptions payées</th>
+                  </tr>
+                </thead>
+                <tbody id="srcStatsBody"></tbody>
+                <tfoot>
+                  <tr>
+                    <th>Total</th>
+                    <th style="text-align:right" id="srcTotalVisits">—</th>
+                    <th style="text-align:right" id="srcTotalStarted">—</th>
+                    <th style="text-align:right" id="srcTotalPaid">—</th>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+
           <div id="funnelWrap" hidden style="margin-top:24px">
             <h3 class="admin-catalog-block-title">Tunnel d'inscription — abandons</h3>
             <p class="admin-section-desc">Combien de dossiers ont atteint chaque étape (et % de perte vs l'étape précédente).</p>
@@ -911,7 +945,7 @@
   </div>
 
   <script src="../js/contract-open.js?v=9"></script>
-  <script src="/js/admin.js?v=38"></script>
+  <script src="/js/admin.js?v=39"></script>
   <!-- La refonte, posee PAR-DESSUS : elle n'ouvre pas admin.js et n'en
        reecrit pas une ligne (un autre developpeur y travaille). -->
   <script src="/js/admin-shell.js?v=21"></script>

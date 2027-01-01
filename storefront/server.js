@@ -1980,6 +1980,39 @@ function createApp() {
     }
   });
 
+  // Résultats des pubs par code ?src= : visites, inscriptions commencées, inscriptions payées.
+  // Filtre au jour (heure de Paris), 30 derniers jours par défaut.
+  app.get('/api/admin/src-stats', async (req, res) => {
+    if (!(await isAuthorizedAdmin(req))) return res.status(401).json({ ok: false, error: 'unauthorized' });
+    try {
+      const { loadSrcRows } = require('./lib/analytics');
+      const { buildSrcStats, parisTodayKey } = require('./lib/admin-stats');
+      const shift = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 86400000).toISOString();
+      const asDay = (v) => (/^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) && !Number.isNaN(Date.parse(v)) ? String(v) : '');
+      const toDay = asDay(req.query.to) || parisTodayKey();
+      const fromDay = asDay(req.query.from) || shift(toDay, -29).slice(0, 10);
+      if (fromDay > toDay) {
+        return res.status(400).json({ ok: false, error: 'La date de début est après la date de fin.' });
+      }
+      // Payée dans la période, l'inscription a pu être commencée avant : on remonte 60 jours plus tôt.
+      const stepsSince = shift(fromDay, -60);
+      const [loaded, paidOrders] = await Promise.all([
+        loadSrcRows({ visitsSince: shift(fromDay, -1), stepsSince, until: shift(toDay, 1) }),
+        listPaidOrdersSinceAsync(stepsSince),
+      ]);
+      res.json({
+        ok: true,
+        from: fromDay,
+        to: toDay,
+        incomplete: loaded.incomplete,
+        ...buildSrcStats({ rows: loaded.rows, paidOrders, fromDay, toDay }),
+      });
+    } catch (err) {
+      logError('Admin stats src', { error: err.message });
+      res.status(500).json({ ok: false, error: err.message });
+    }
+  });
+
   app.post('/api/admin/requeue-missing-fiches', async (req, res) => {
     if (!(await isAuthorizedAdmin(req))) return res.status(401).json({ ok: false, error: 'unauthorized' });
     try {

@@ -43,9 +43,11 @@ function aventureSaleRecorded(order = {}) {
   return st === 'manual_ok' || st === 'manual_coach';
 }
 
+const NOT_A_SIGNUP_ID = /^(COACH|CHANGE|VERIFY|CANCEL)-/i;
+
 function isMembershipSale(order = {}) {
   if (order.action) return false;
-  if (/^(COACH|CHANGE|VERIFY|CANCEL)-/i.test(String(order.order_id || ''))) return false;
+  if (NOT_A_SIGNUP_ID.test(String(order.order_id || ''))) return false;
   return order.payment?.status === 'paid';
 }
 
@@ -122,6 +124,64 @@ function buildNoelOfferStats({ allOrders = [], paidOrders = [], fromMonth = '', 
     paid: offers.reduce((n, r) => n + r.paid, 0),
     revenue: offers.reduce((n, r) => n + r.revenue, 0),
   };
+}
+
+/** Un code ?src= tel que tracking.js l'enregistre : minuscules, 12 caractères au plus. */
+function cleanSrc(value) {
+  return String(value || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9_-]/g, '')
+    .slice(0, 12);
+}
+
+function srcFromLink(pagePath) {
+  return cleanSrc(new URLSearchParams(String(pagePath || '').split('?')[1] || '').get('src'));
+}
+
+/**
+ * Résultats des pubs par code ?src=, du jour fromDay au jour toDay inclus (heure de Paris).
+ *   visits  : personnes arrivées par un lien qui porte ce code, une fois chacune. Le navigateur garde
+ *             le code en mémoire : une visite suivante, sans le lien, n'est pas une arrivée de pub.
+ *   started : inscriptions commencées (salle choisie, la commande existe), au jour du départ.
+ *   paid    : inscriptions payées, au jour du paiement.
+ * Une inscription n'appartient qu'à un code : le dernier vu sur ses étapes.
+ */
+function buildSrcStats({ rows = [], paidOrders = [], fromDay = '', toDay = '' } = {}) {
+  const inRange = (iso) => {
+    const day = parisDayKey(iso);
+    return Boolean(day) && day >= fromDay && day <= toDay;
+  };
+  const bySrc = new Map();
+  const bucket = (src) => {
+    if (!bySrc.has(src)) bySrc.set(src, { visitors: new Set(), started: 0, paid: 0 });
+    return bySrc.get(src);
+  };
+
+  const signups = new Map();
+  for (const r of [...rows].sort((a, b) => Date.parse(a.at) - Date.parse(b.at))) {
+    if (r.type === 'pageview') {
+      const src = srcFromLink(r.path);
+      if (src && inRange(r.at)) bucket(src).visitors.add(r.vid || `sans-vid:${r.at}`);
+      continue;
+    }
+    const src = cleanSrc(r.props?.src);
+    const id = String(r.props?.order_id || '');
+    if (r.name !== 'funnel_step' || !src || !id || NOT_A_SIGNUP_ID.test(id)) continue;
+    signups.set(id, { src, startedAt: signups.get(id)?.startedAt || r.at });
+  }
+  for (const { src, startedAt } of signups.values()) {
+    if (inRange(startedAt)) bucket(src).started += 1;
+  }
+  for (const order of paidOrders) {
+    const signup = signups.get(String(order?.order_id || ''));
+    if (signup && isMembershipSale(order) && inRange(membershipPaidAt(order))) bucket(signup.src).paid += 1;
+  }
+
+  const list = [...bySrc]
+    .map(([src, b]) => ({ src, visits: b.visitors.size, started: b.started, paid: b.paid }))
+    .sort((a, b) => b.paid - a.paid || b.started - a.started || b.visits - a.visits || a.src.localeCompare(b.src));
+  const sum = (key) => list.reduce((n, r) => n + r[key], 0);
+  return { rows: list, totals: { visits: sum('visits'), started: sum('started'), paid: sum('paid') } };
 }
 
 function membershipRevenueCents(order = {}) {
@@ -968,6 +1028,7 @@ module.exports = {
   gymSlugFromOrder,
   noelOfferKey,
   buildNoelOfferStats,
+  buildSrcStats,
   buildAdminSalesExtras,
   buildMonthlySalesRows,
   buildMaterielStockRows,

@@ -250,6 +250,76 @@ async function loadRemoteRows(days, typeFilter) {
   }
 }
 
+/**
+ * Ce qu'il faut pour suivre les pubs (?src=) : les arrivées par un lien qui porte un code, et les
+ * étapes d'inscription qui l'ont gardé. Le tri se fait dans la base : les visites sans code (presque
+ * toutes) ne sont pas chargées. Les étapes se relisent depuis plus loin que les visites : une
+ * inscription payée dans la période a pu être commencée avant.
+ */
+async function loadSrcRows({ visitsSince, stepsSince, until }) {
+  if (!useRemoteAnalytics()) {
+    const between = (r, since) => r.at >= since && r.at < until;
+    return {
+      rows: [
+        ...readJsonl(PAGEVIEWS_FILE).filter((r) => between(r, visitsSince) && /[?&]src=/.test(r.path || '')),
+        ...readJsonl(EVENTS_FILE).filter((r) => between(r, stepsSince) && r.name === 'funnel_step' && r.props?.src),
+      ],
+      incomplete: false,
+    };
+  }
+
+  const { getSupabase } = require('./supabase');
+  const sb = getSupabase();
+
+  async function readAll(makeQuery) {
+    const rows = [];
+    for (let from = 0; from < MAX_REMOTE_ROWS; from += PAGE_SIZE) {
+      const { data, error } = await makeQuery().range(from, from + PAGE_SIZE - 1);
+      if (error) throw error;
+      rows.push(...(data || []));
+      if ((data || []).length < PAGE_SIZE) return { rows, incomplete: false };
+    }
+    return { rows, incomplete: true };
+  }
+
+  async function readTable(dedicated) {
+    const at = dedicated ? 'created_at' : 'updated_at';
+    const col = (name) => (dedicated ? name : `payload->>${name}`);
+    const base = (since) => {
+      const q = sb
+        .from(dedicated ? 'boxplus_pageviews' : 'boxplus_store_config')
+        .select(
+          dedicated
+            ? 'type,name,path,vid,props,at:created_at'
+            : 'type:payload->>type,name:payload->>name,path:payload->>path,vid:payload->>vid,props:payload->props,at:updated_at'
+        )
+        .gte(at, since)
+        .lt(at, until)
+        .order(at, { ascending: true });
+      return dedicated ? q : q.like('key', `${STORE_CONFIG_PREFIX}%`).order('key', { ascending: true });
+    };
+    const [visits, steps] = await Promise.all([
+      readAll(() => base(visitsSince).eq(col('type'), 'pageview').like(col('path'), '%src=%')),
+      readAll(() =>
+        base(stepsSince)
+          .eq(col('name'), 'funnel_step')
+          .not(dedicated ? 'props->>src' : 'payload->props->>src', 'is', null)
+      ),
+    ]);
+    return { rows: [...visits.rows, ...steps.rows], incomplete: visits.incomplete || steps.incomplete };
+  }
+
+  if (remoteTable === 'boxplus_pageviews') {
+    try {
+      return await readTable(true);
+    } catch (error) {
+      if (!isMissingTableError(error)) throw error;
+      remoteTable = 'store_config';
+    }
+  }
+  return readTable(false);
+}
+
 function srcFromPath(pagePath, props) {
   const fromProps = props && typeof props === 'object' ? String(props.src || '') : '';
   let fromQuery = '';
@@ -471,6 +541,7 @@ module.exports = {
   summarizeFunnelFromOrders,
   summarizeFunnelEvents,
   summarizeFunnelEventsSync,
+  loadSrcRows,
   FUNNEL_STEPS,
   isBotUa,
   isSkippedPath,

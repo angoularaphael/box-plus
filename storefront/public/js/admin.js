@@ -356,6 +356,7 @@
       loadMaterielSales();
     }
     if (name === 'stats' || name === 'offers') initStats();
+    if (name === 'stats') initSrcStats();
     if (name === 'whatsapp') loadWhatsApp(true);
     if (location.hash !== `#${name}`) {
       history.replaceState(null, '', `/admin/#${name}`);
@@ -2170,6 +2171,54 @@
     if (toEl && !toEl.value) toEl.value = ym(now);
     loadStats();
   }
+
+  // Publicités : résultats par code ?src= (son propre filtre, au jour)
+  let srcStatsLoaded = false;
+  function initSrcStats() {
+    if (srcStatsLoaded) return;
+    srcStatsLoaded = true;
+    const parisDay = (ms) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date(ms));
+    const fromEl = document.getElementById('srcFrom');
+    const toEl = document.getElementById('srcTo');
+    if (toEl && !toEl.value) toEl.value = parisDay(Date.now());
+    if (fromEl && !fromEl.value) fromEl.value = parisDay(Date.now() - 29 * 86400000);
+    loadSrcStats();
+  }
+
+  async function loadSrcStats() {
+    const body = document.getElementById('srcStatsBody');
+    const msg = document.getElementById('srcStatsMsg');
+    const btn = document.getElementById('loadSrcStatsBtn');
+    if (!body || !msg || !btn) return;
+    const say = (text, isError) => {
+      msg.textContent = text;
+      msg.className = `form-msg${isError ? ' err' : ''}`;
+    };
+    btn.disabled = true;
+    say('Chargement…');
+    try {
+      const params = new URLSearchParams({
+        from: document.getElementById('srcFrom')?.value || '',
+        to: document.getElementById('srcTo')?.value || '',
+      });
+      const res = await fetch(`/api/admin/src-stats?${params}`, { credentials: 'include' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.ok) throw new Error(data.error || `Erreur ${res.status}`);
+      const cell = (n) => `<td style="text-align:right;font-weight:600">${Number(n) || 0}</td>`;
+      body.innerHTML = data.rows.length
+        ? data.rows.map((r) => `<tr><td>${escapeHtml(r.src)}</td>${cell(r.visits)}${cell(r.started)}${cell(r.paid)}</tr>`).join('')
+        : '<tr><td colspan="4" style="text-align:center;color:var(--bc-muted)">Aucun lien avec un code sur cette période</td></tr>';
+      document.getElementById('srcTotalVisits').textContent = String(data.totals.visits);
+      document.getElementById('srcTotalStarted').textContent = String(data.totals.started);
+      document.getElementById('srcTotalPaid').textContent = String(data.totals.paid);
+      say(data.incomplete ? 'Trop de visites sur cette période : chiffres incomplets, choisis des dates plus proches.' : '', data.incomplete);
+    } catch (err) {
+      say(err.message || 'Chargement impossible', true);
+    } finally {
+      btn.disabled = false;
+    }
+  }
+  document.getElementById('loadSrcStatsBtn')?.addEventListener('click', loadSrcStats);
 
   function setStatsMsg(msg, type) {
     const el = document.getElementById('statsMsg');
