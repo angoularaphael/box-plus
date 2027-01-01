@@ -816,7 +816,7 @@
   }
 
   // Il nargue en marchant : « Tu ne peux pas me toucher ! » — de quoi donner envie d'essayer.
-  const TAUNTS = ['99 euros les 3 mois !', '149 euros les 6 mois !', 'Jusqu au 7 janvier !', 'Ouvre les offres de Noel !'];
+  const TAUNTS = ['99 euros les 3 mois !', '149 euros les 6 mois !', 'Jusqu au 10 janvier !', 'Ouvre les offres de Noel !'];
   // Il s'arrête pour narguer — bien en vue, facile à toucher du doigt — puis repart. Sa bulle ne
   // sort que là où elle ne couvre aucun texte ni bouton : le navigateur donne la place des textes
   // (IntersectionObserver, sans mise en page forcée) ; s'il y en a un, il passe sans rien dire.

@@ -665,7 +665,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
       <details><summary>Comment marche le paiement en plusieurs fois&nbsp;?<i></i></summary><p>En 3x CB, tu paies en trois fois par carte, sans frais. Avec PayPal, c'est en une fois, ou en 3x si ton compte est éligible. Tu choisis ta salle au moment de payer, comme sur la boutique.</p></details>
       <details><summary>Est-ce qu'il y a un prélèvement après&nbsp;?<i></i></summary><p>Non. Une fois les 3 ou 6 mois payés, c'est fini. Pas de reconduction, pas de prélèvement automatique sur ton compte.</p></details>
       <details><summary>Je peux l'offrir à quelqu'un&nbsp;?<i></i></summary><p>Bien sûr. Tu fais l'inscription avec le nom de la personne, et elle n'a plus qu'à venir chercher son badge à l'accueil.</p></details>
-      <details><summary>Jusqu'à quand je peux en profiter&nbsp;?<i></i></summary><p>Les offres s'arrêtent le 7 janvier 2027 à minuit. Après, on repasse aux tarifs habituels.</p></details>
+      <details><summary>Jusqu'à quand je peux en profiter&nbsp;?<i></i></summary><p>Les offres s'arrêtent le 10 janvier 2027 à minuit. Après, on repasse aux tarifs habituels.</p></details>
       <details><summary>Et si je change d'avis&nbsp;?<i></i></summary><p>Tu as 14 jours pour te rétracter après l'achat, comme pour tout achat en ligne. Écris-nous et on s'en occupe.</p></details>
     </div>
     <div class="sec-cta reveal">
@@ -679,7 +679,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
 <section class="final" id="final">
   <div class="wrap final-in">
     <span class="eyebrow reveal" style="color:#fff">Dernier round</span>
-    <h2 class="h2 reveal" data-d="1">Le 7 janvier,<br><em>c'est fini.</em></h2>
+    <h2 class="h2 reveal" data-d="1">Le 10 janvier,<br><em>c'est fini.</em></h2>
     <div class="flip reveal" data-d="2" id="flip">
       <div class="flip-u"><b class="num" data-u="d">00</b><span>jours</span></div>
       <div class="flip-u"><b class="num" data-u="h">00</b><span>heures</span></div>
@@ -706,7 +706,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
         <div><b>Portet</b>61 route d'Espagne<br>31120 Portet-sur-Garonne</div>
       </div>
     </div>
-    <div class="foot-bot"><span>Boxing Center Toulouse · Offres valables jusqu'au 07/01/2027</span><span><a href="/cgv">CGV</a> · <a href="/reglement-interieur">Mentions légales</a> · <a href="/politique-confidentialite">Confidentialité</a></span></div>
+    <div class="foot-bot"><span>Boxing Center Toulouse · Offres valables jusqu'au 10/01/2027</span><span><a href="/cgv">CGV</a> · <a href="/reglement-interieur">Mentions légales</a> · <a href="/politique-confidentialite">Confidentialité</a></span></div>
   </div>
 </footer>
 
@@ -716,7 +716,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
   <img loading="lazy" decoding="async" src="/visuel/img/santa_portrait.webp" alt="">
   <button type="button" class="coach-call-x" id="coachCallClose" aria-label="Fermer"></button>
   <div>
-    <p id="coachCallTxt">Le 7 janvier, c'est fini.</p>
+    <p id="coachCallTxt">Le 10 janvier, c'est fini.</p>
     <a href="#offre-6" class="btn btn-red" id="coachCallBtn" data-checkout="noel-6-mois">Je prends les 6 mois</a>
   </div>
 </aside>
@@ -729,7 +729,7 @@ details p{padding:0 50px 24px 0;color:rgba(255,255,255,.72)}
 (() => {
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE = matchMedia('(hover:hover) and (pointer:fine)').matches;
-const END = new Date('2027-01-07T23:59:59+01:00').getTime();
+const END = new Date('2027-01-10T23:59:59+01:00').getTime();
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -902,7 +902,7 @@ function count(el){
   const off = () => { try { return localStorage.getItem(KEY) === '1'; } catch(e){ return false; } };
   const remember = () => { try { localStorage.setItem(KEY, '1'); } catch(e){} };
   const LINES = [
-    {t:'Le 7 janvier, c\'est fini. 6 mois à 149 €.', a:'Je prends les 6 mois', p:'noel-6-mois'},
+    {t:'Le 10 janvier, c\'est fini. 6 mois à 149 €.', a:'Je prends les 6 mois', p:'noel-6-mois'},
     {t:'99 € les 3 mois. Badge et inscription compris.', a:'Je prends les 3 mois', p:'noel-3-mois'},
     {t:'Moins de 25 € par mois, pendant 6 mois.', a:'Je prends les 6 mois', p:'noel-6-mois'},
     {t:'Tu regardes encore ? Monte sur le tapis.', a:'Je m\'inscris', p:'noel-6-mois'},

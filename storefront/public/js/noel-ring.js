@@ -746,7 +746,7 @@
     let big = false;
     if (b.combo >= 3) { label = 'Combo ×' + b.combo; big = true; }
     else if (b.combo === 2 && !forced) { label = 'Une-deux !'; big = true; }
-    const talk = { 2: '99 € les 3 mois', 4: '149 € les 6 mois', 6: 'Badge compris', 8: 'Jusqu au 7 janvier' };
+    const talk = { 2: '99 € les 3 mois', 4: '149 € les 6 mois', 6: 'Badge compris', 8: 'Jusqu au 10 janvier' };
     if (talk[b.punches]) { label = talk[b.punches]; big = true; }
     if (!ko) {
       // Au-dessus du cadeau, jamais sur lui ; un seul cri à la fois.
@@ -968,7 +968,7 @@
         `<p class="xm-card__kicker">Ouvert en ${coups}</p>` +
         `<p class="xm-card__title">${soft ? 'Joyeux Noël, champion !' : '3 mois 99 €. 6 mois 149 €.'}</p>` +
         `<div class="xm-offers">${offers.map(offerHtml).join('')}${WRAP_HTML}</div>` +
-        `<p class="xm-card__text">Badge et inscription compris. Jusqu'au 7 janvier. <a class="xm-card__more" href="${link('/offre-noel')}" data-track="noel_ko_landing">Voir la page Offres de Noël</a></p>` +
+        `<p class="xm-card__text">Badge et inscription compris. Jusqu'au 10 janvier. <a class="xm-card__more" href="${link('/offre-noel')}" data-track="noel_ko_landing">Voir la page Offres de Noël</a></p>` +
         '<div class="xm-card__foot"><span class="xm-dots">' +
         offers.map((o, i) => `<button type="button" class="xm-dot" aria-pressed="${i === 0}" aria-label="Voir ${esc(o.name)} à ${esc(o.price)}"></button>`).join('') +
         '</span><button type="button" class="xm-card__again">Un autre cadeau</button></div>';
@@ -989,7 +989,7 @@
       card.innerHTML =
         `<p class="xm-card__kicker">Ouvert en ${coups}</p>` +
         '<p class="xm-card__title">3 mois 99 €. 6 mois 149 €.</p>' +
-        '<p class="xm-card__text">Offre de Noël jusqu’au 7 janvier. Badge et inscription compris. Pas de prélèvement après.</p>' +
+        '<p class="xm-card__text">Offre de Noël jusqu’au 10 janvier. Badge et inscription compris. Pas de prélèvement après.</p>' +
         `<div class="xm-card__actions"><a class="btn xm-card__cta" href="${link('/offre-noel')}" data-track="noel_ko_landing">Voir les offres de Noël</a>` +
         `<a class="btn secondary xm-card__cta" href="${onEssai ? '#' : link('/seance-essai')}" data-track="noel_ko_cta">Séance d’essai${price ? ' · ' + price : ''}</a>` +
         '<button type="button" class="xm-card__again">Un autre cadeau</button></div>';

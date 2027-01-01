@@ -1,6 +1,6 @@
 /*
  * Noël 2026 — la boutique gelée. Chargé par layout.js (ensureNoel) avec le cadeau du hero
- * (noel-ring.js) et le Père Noël (noel-page.js), du 26 novembre au 7 janvier.
+ * (noel-ring.js) et le Père Noël (noel-page.js), du 26 novembre au 10 janvier.
  *
  * L'hiver a gelé la boutique. La neige tient sur le vrai site — les mots des grands titres, les
  * boutons, les cartes, les bandeaux — et s'épaissit pendant qu'on lit ; le givre prend les bords de
